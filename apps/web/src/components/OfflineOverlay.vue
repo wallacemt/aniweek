@@ -34,7 +34,7 @@ onUnmounted(() => {
   <div v-if="isOffline"
     class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-(--ink-bg)/97 px-6 text-center backdrop-blur-sm">
     <div class="flex  items-center justify-center rounded-3xl">
-      <img src="/system/offline.png" alt="offline" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
+      <img src="/system/offline.webp" alt="offline" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
     </div>
     <div>
       <div class="font-display mb-2 text-[19px] font-extrabold text-white">Perdemos o sinal.</div>

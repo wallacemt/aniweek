@@ -1,0 +1,134 @@
+@import 'lenis/dist/lenis.css';
+
+.landing {
+  --landing-bg: var(--ink-bg);
+  --landing-hero-bg: #100c20;
+  --marquee-h: clamp(4.5rem, 13svh, 9rem);
+  --landing-muted: #c1bdcd;
+  --landing-accent: color-mix(in srgb, var(--season-accent-1) 52%, #fff);
+  --landing-nav-offset: 5.25rem;
+  --landing-gutter: clamp(1.25rem, 4vw, 3rem);
+
+  color: var(--ink-text);
+  background: var(--landing-bg);
+  min-height: 100vh;
+}
+
+.landing :is(main, section)[id] {
+  scroll-margin-top: var(--landing-nav-offset);
+}
+.landing :focus-visible {
+  outline: 2px solid var(--landing-focus, var(--landing-accent));
+  outline-offset: 4px;
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.landing-shell {
+  width: min(100%, calc(77rem + var(--landing-gutter) * 2));
+  padding-inline: var(--landing-gutter);
+  margin-inline: auto;
+}
+
+.landing-section {
+  padding-block: clamp(3.5rem, 8.3vw, 7rem);
+}
+.landing-section-head {
+  margin-bottom: clamp(1.45rem, 3.5vw, 2.75rem);
+}
+.landing-section-head h2 {
+  font-size: clamp(1.95rem, 3.7vw, 3.45rem);
+  text-wrap: balance;
+}
+.landing-section-head p {
+  color: var(--landing-muted);
+  margin-top: 0.72rem;
+  max-width: 56ch;
+}
+.landing p {
+  line-height: 1.65;
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  white-space: nowrap;
+}
+.landing-brand img {
+  flex: none;
+}
+.landing-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+:where(.landing button, .landing summary) {
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.landing :where(button:enabled, summary):active {
+  transform: scale(.98);
+}
+
+.landing-checklist {
+  display: grid;
+  gap: 0.65rem;
+}
+.landing-checklist li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.landing-checklist svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--landing-accent);
+}
+
+.landing-skip {
+  position: fixed;
+  z-index: 80;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--landing-bg);
+  transform: translateY(-150%);
+}
+.landing-skip:focus {
+  transform: none;
+}
+
+@media (max-width: 47.99rem) {
+  .landing {
+    --landing-nav-offset: 5.25rem;
+  }
+}
+
+/* O grão costura as seções sem cobrir os controles. */
+.landing { isolation:isolate; position:relative; }
+.landing main { overflow:clip; }
+.landing-section { padding-block:clamp(2.85rem,4.5vw,4.2rem); }
+.landing-section-head h2 { font-size:clamp(2.45rem,5.3vw,5.2rem); }
+.landing .paper-grain { position:fixed; inset:0; z-index:19; pointer-events:none; background:url('../../assets/landing/textures/paper-grain.webp') repeat; background-size:192px; opacity:.075; mix-blend-mode:soft-light; }
+.landing .torn-seam { position:absolute; z-index:2; inset:auto 0 0; height:1.0rem; background:url('../../assets/landing/textures/torn-edge.webp') repeat-x center 53% / 220px auto; opacity:.88; clip-path:polygon(0 35%,6% 53%,12% 29%,20% 65%,28% 43%,39% 65%,49% 37%,58% 65%,66% 43%,75% 68%,83% 31%,92% 57%,100% 41%,100% 100%,0 100%); pointer-events:none; }
+.landing .tape-corner::after { content:''; width:5rem; height:1.35rem; position:absolute; top:-.32rem; right:.35rem; z-index:3; background:#8369ba url('../../assets/landing/textures/tape-strip.webp') center / 100% auto; transform:rotate(13deg); pointer-events:none; opacity:.87; clip-path:polygon(0 0,100% 4%,96% 29%,100% 62%,97% 100%,0 97%,4% 71%,0 50%,4% 26%); }
+@media (prefers-reduced-motion:reduce) {
+  .landing *, .landing *::before, .landing *::after { animation-duration:0s !important; transition-duration:0s !important; }
+}
+
+html:has(.landing), body:has(.landing) { background:var(--ink-bg); }
+.landing img { object-fit:contain; }
+.landing .lp-display { font-family:var(--font-display); font-weight:800; line-height:1.06; letter-spacing:-.02em; word-spacing:.02em; }
+.landing.lp-body { letter-spacing:normal; word-spacing:normal; }
+.lp-shimmer { position:relative; overflow:hidden; border-radius:.25rem; background:#a590bc45; }
+@media (prefers-reduced-motion:no-preference) {
+  .lp-shimmer::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent,#fff5,transparent); animation:lp-shimmer 1.7s linear infinite; }
+}
+@keyframes lp-shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }

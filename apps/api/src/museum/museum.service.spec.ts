@@ -51,11 +51,15 @@ describe('MuseumService', () => {
 
     const result = await museum.recentWatches('user-1');
 
-    expect(prisma.watchedAnime.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      take: 12,
-      orderBy: { completedAt: 'desc' },
-      select: expect.objectContaining({ anime: { select: { malId: true, title: true, imageUrl: true } } }),
-    }));
+    expect(prisma.watchedAnime.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        take: 12,
+        orderBy: { completedAt: 'desc' },
+        select: expect.objectContaining({
+          anime: { select: { malId: true, title: true, imageUrl: true } },
+        }),
+      }),
+    );
     expect(result.map(({ season, year }) => [season, year])).toEqual([
       [Season.FALL, 2019],
       [Season.SUMMER, 2024],

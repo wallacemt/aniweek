@@ -253,8 +253,13 @@ describe('SocialService', () => {
   it('getPublicProfile respeita o opt-out do histórico para terceiros', async () => {
     const { social, prisma, museum } = buildSocialService();
     prisma.user.findUnique.mockResolvedValue({
-      id: 'user-2', username: 'kaiofz', avatarUrl: null, bio: null,
-      createdAt: new Date(), statsPublic: true, recentWatchesPublic: false,
+      id: 'user-2',
+      username: 'kaiofz',
+      avatarUrl: null,
+      bio: null,
+      createdAt: new Date(),
+      statsPublic: true,
+      recentWatchesPublic: false,
     });
     prisma.follow.count.mockResolvedValue(0);
     prisma.follow.findUnique.mockResolvedValue(null);
@@ -268,8 +273,13 @@ describe('SocialService', () => {
   it('getPublicProfile devolve histórico recente ao dono independentemente da preferência', async () => {
     const { social, prisma, museum } = buildSocialService();
     prisma.user.findUnique.mockResolvedValue({
-      id: 'user-1', username: 'wallacemt', avatarUrl: null, bio: null,
-      createdAt: new Date(), statsPublic: false, recentWatchesPublic: false,
+      id: 'user-1',
+      username: 'wallacemt',
+      avatarUrl: null,
+      bio: null,
+      createdAt: new Date(),
+      statsPublic: false,
+      recentWatchesPublic: false,
     });
     prisma.follow.count.mockResolvedValue(0);
     prisma.follow.findUnique.mockResolvedValue(null);
@@ -284,8 +294,13 @@ describe('SocialService', () => {
   it('getPublicProfile inclui o histórico público quando o usuário ativou a preferência', async () => {
     const { social, prisma, museum } = buildSocialService();
     prisma.user.findUnique.mockResolvedValue({
-      id: 'user-2', username: 'kaiofz', avatarUrl: null, bio: null,
-      createdAt: new Date(), statsPublic: false, recentWatchesPublic: true,
+      id: 'user-2',
+      username: 'kaiofz',
+      avatarUrl: null,
+      bio: null,
+      createdAt: new Date(),
+      statsPublic: false,
+      recentWatchesPublic: true,
     });
     prisma.follow.count.mockResolvedValue(0);
     prisma.follow.findUnique.mockResolvedValue(null);
