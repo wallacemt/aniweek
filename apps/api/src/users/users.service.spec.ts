@@ -67,9 +67,14 @@ describe('UsersService', () => {
 
   it('updateProfile salva a preferência do histórico separada das estatísticas', async () => {
     const { users, prisma } = buildUsersService();
-    prisma.user.update.mockResolvedValue({ ...baseUser, recentWatchesPublic: true });
+    prisma.user.update.mockResolvedValue({
+      ...baseUser,
+      recentWatchesPublic: true,
+    });
 
-    const profile = await users.updateProfile('user-1', { recentWatchesPublic: true });
+    const profile = await users.updateProfile('user-1', {
+      recentWatchesPublic: true,
+    });
 
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },

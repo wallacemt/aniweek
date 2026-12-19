@@ -5,12 +5,12 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>AnimeWeek — organize seus animes por dia da semana</title>
+    <title>AnimeWeek — calendário semanal de animes</title>
     <meta
       name="description"
-      content="Monte seu calendário semanal de animes, acompanhe o progresso dos episódios e organize suas temporadas — tudo num só lugar."
+      content="Veja as estreias da temporada, organize a semana, marque cada episódio e guarde os animes terminados no seu museu."
     />
-    <meta name="theme-color" content="#05060b" />
+    <meta name="theme-color" content="#05060B" />
 
     <!-- SPA sem SSR por rota: só a home (/) tem canonical correto hoje.
          Demais rotas públicas herdam este mesmo <head> — ver auditoria SEO,
@@ -25,25 +25,28 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph / redes sociais -->
+    <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AnimeWeek" />
-    <meta property="og:title" content="AnimeWeek — organize seus animes por dia da semana" />
+    <meta property="og:title" content="AnimeWeek — calendário semanal de animes" />
     <meta
       property="og:description"
-      content="Monte seu calendário semanal de animes, acompanhe o progresso dos episódios e organize suas temporadas — tudo num só lugar."
+      content="Veja as estreias da temporada, organize a semana, marque cada episódio e guarde os animes terminados no seu museu."
     />
     <meta property="og:image" content="https://aniweek.wallacedev.com.br/og-image.jpg" />
+    <meta property="og:image:alt" content="Mascote do AnimeWeek com um calendário em uma colagem noturna" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://aniweek.wallacedev.com.br/" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AnimeWeek — organize seus animes por dia da semana" />
+    <meta name="twitter:title" content="AnimeWeek — calendário semanal de animes" />
     <meta
       name="twitter:description"
-      content="Monte seu calendário semanal de animes, acompanhe o progresso dos episódios e organize suas temporadas — tudo num só lugar."
+      content="Veja as estreias da temporada, organize a semana, marque cada episódio e guarde os animes terminados no seu museu."
     />
     <meta name="twitter:image" content="https://aniweek.wallacedev.com.br/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Mascote do AnimeWeek com um calendário em uma colagem noturna" />
 
     <!-- VITE_ROBOTS_CONTENT vem do .env do ambiente de build (ver .env.example)
          — "noindex, nofollow" em dev/staging, "index, follow" só no build de

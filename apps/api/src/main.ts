@@ -1,12 +1,14 @@
 import { setDefaultResultOrder } from 'node:dns';
+import { existsSync, readFileSync } from 'node:fs';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
+import { parseEnv } from 'node:util';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
-import { AppModule } from './app.module';
+import { parseAllowedOrigins } from './common/cors';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 // Happy Eyeballs (RFC 8305): o Node tenta IPv4 e IPv6 e usa o que conectar
@@ -29,6 +31,18 @@ setDefaultAutoSelectFamilyAttemptTimeout(3_000);
 setDefaultResultOrder('ipv4first');
 
 async function bootstrap() {
+  const frontendUrl =
+    process.env.FRONTEND_URL ??
+    (existsSync('.env')
+      ? parseEnv(readFileSync('.env', 'utf8')).FRONTEND_URL
+      : undefined);
+  const allowedOrigins = parseAllowedOrigins(frontendUrl);
+
+  // O ConfigModule valida uma URL canônica para os links do app. Ele lê o
+  // ambiente ao importar AppModule, então a primeira origem precisa estar pronta.
+  process.env.FRONTEND_URL = allowedOrigins[0];
+  const { AppModule } = await import('./app.module.js');
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
   });
@@ -47,10 +61,12 @@ async function bootstrap() {
   // MIME sniffing em respostas de erro).
   app.use(helmet());
   app.use(cookieParser());
+  // A allowlist aceita origens separadas por vírgula. O CORS reflete apenas
+  // a origem da requisição que corresponder a um item da lista.
   // credentials:true é obrigatório para o cookie httpOnly de refresh
   // (ADR-04) — sem isso o browser descarta o Set-Cookie em requests CORS.
   app.enableCors({
-    origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+    origin: allowedOrigins,
     credentials: true,
   });
 

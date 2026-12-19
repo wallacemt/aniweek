@@ -5,6 +5,20 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Fredoka só no wordmark. O arquivo latino inclui peso e largura variáveis. */
+@font-face {
+  font-family: "Fredoka Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/fredoka/files/fredoka-latin-standard-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-brand: "Fredoka Variable", "Plus Jakarta Sans Variable", sans-serif;
+}
+
 /* Tailwind v4 é CSS-first (ADR-02): declarar tokens aqui em @theme gera as
    utilities correspondentes automaticamente (font-display, rounded-lg,
    animate-float, ...) — nada de tailwind.config.js. */

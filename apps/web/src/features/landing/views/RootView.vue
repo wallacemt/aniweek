@@ -6,10 +6,12 @@
 // requiresAuth, então um crawler não autenticado nunca é redirecionado pro
 // /login como acontecia antes.
 import { useAuthStore } from '../../../stores/auth'
-import CalendarView from '../../calendar/views/CalendarView.vue'
+import { defineAsyncComponent } from 'vue'
 import LandingView from './LandingView.vue'
 
 const auth = useAuthStore()
+// O calendário autenticado só precisa chegar após o login.
+const CalendarView = defineAsyncComponent(() => import('../../calendar/views/CalendarView.vue'))
 </script>
 
 <template>

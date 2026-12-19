@@ -18,6 +18,7 @@ import {
   type SeasonNowQuery,
   type UpdateAnimeInput,
 } from '@aniweek/shared';
+import { Public } from '../auth/decorators/public.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { AnimesService } from './animes.service';
 
@@ -39,6 +40,7 @@ export class AnimesController {
   // pra deixar explícito pro próximo dev que mexer aqui que ordem importa
   // nesse tipo de rota e evitar um bug real se ':malId' virar um catch-all.
   @Get('season/now')
+  @Public()
   @ApiOkResponse({
     description: 'Animes da temporada vigente (paginado, cache 1h).',
   })
