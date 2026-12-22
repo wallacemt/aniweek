@@ -39,7 +39,7 @@ async function onLogout() {
         <div class="flex items-center gap-3.5">
           <!-- Feed real + SSE ligados no App.vue (M10) — badge é só a contagem de
                não lidas, o feed em si mora na aba "Social & Notificações". -->
-          <RouterLink :to="{ name: 'social' }" v-tooltip="'Notificações'"
+          <RouterLink :to="{ name: 'social' }" v-tooltip="$t('shell.notifications')"
             class="relative glass flex h-9 w-9 items-center justify-center rounded-[10px]">
             <Bell :size="16" class="text-(--ink-text-muted)" />
             <span v-if="social.unreadCount > 0"
@@ -48,7 +48,7 @@ async function onLogout() {
               {{ social.unreadCount > 9 ? '9+' : social.unreadCount }}
             </span>
           </RouterLink>
-          <button type="button" v-tooltip="'Sair'"
+          <button type="button" v-tooltip="$t('shell.logout')"
             class="glass flex h-9 w-9 items-center justify-center rounded-[10px] hover:border-white/30"
             @click="onLogout">
             <LogOut :size="16" class="text-(--ink-text-muted)" />

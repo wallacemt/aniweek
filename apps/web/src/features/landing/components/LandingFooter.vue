@@ -7,6 +7,7 @@ import { landingCopy as copy } from '../copy'
 import { artSize, landingArt } from '../media'
 import AppWordmark from './AppWordmark.vue'
 import CtaButton from './CtaButton.vue'
+import LocaleSwitcher from '../../../components/LocaleSwitcher.vue'
 
 defineProps<{ navigateAnchor: (event: MouseEvent) => void; scrollToTop: () => void }>()
 const theme = useThemeStore()
@@ -33,6 +34,7 @@ onScopeDispose(() => { mounted = false })
           <img class="peek" :src="landingArt('mascot/front')" v-bind="artSize('mascot/front')" alt="" loading="lazy" />
         </div>
         <div class="footer-lead">
+          <LocaleSwitcher />
           <p v-if="year" class="season-chip">{{ copy.footer.current }} · {{ copy.footer.seasons[theme.season] }} {{ year }}</p>
           <CtaButton variant="secondary" @click="scrollToTop">
             {{ copy.top }}

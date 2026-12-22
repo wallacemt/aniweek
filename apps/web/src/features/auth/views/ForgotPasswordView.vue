@@ -36,36 +36,35 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthShell heroSubtitle="Sem estresse: te mandamos um link seguro pra voltar a acessar sua conta.">
-    <template #hero-title>Acontece até<br />no melhor arco.</template>
+  <AuthShell :hero-subtitle="$t('auth.screens.forgotDeck')">
+    <template #hero-title>{{ $t('auth.screens.forgotHero') }}</template>
 
     <div class="font-mono mb-2.5 text-[11.5px] tracking-[0.12em] text-(--brand-primary)">
-      RECUPERAR ACESSO
+      {{ $t('auth.screens.forgotEyebrow') }}
     </div>
     <h1 class="font-display mb-2 text-[28px] font-extrabold text-(--ink-text)">
-      Esqueci minha senha
+      {{ $t('auth.screens.forgotTitle') }}
     </h1>
 
     <template v-if="sent">
       <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">
-        Se existir uma conta com senha para esse e-mail, enviamos um link de redefinição — confira
-        também a caixa de spam.
+        {{ $t('auth.screens.forgotSent') }}
       </p>
       <RouterLink :to="{ name: 'login' }" class="text-(--brand-primary) hover:text-(--brand-secondary) text-[13.5px]">
-        Voltar para o login
+        {{ $t('auth.screens.backLogin') }}
       </RouterLink>
     </template>
 
     <template v-else>
       <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">
-        Informe o e-mail da sua conta e enviamos um link de redefinição.
+        {{ $t('auth.screens.forgotDeck') }}
       </p>
 
       <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
         <AuthTextField
           id="email"
           v-model="email"
-          label="E-mail"
+          :label="$t('auth.screens.email')"
           type="email"
           autocomplete="email"
           placeholder="voce@email.com"
@@ -75,13 +74,13 @@ async function onSubmit() {
         <p v-if="error" class="text-sm text-(--ink-error)">{{ error }}</p>
 
         <AuthButton type="submit" :loading="loading" class="mt-1">
-          {{ loading ? 'Enviando...' : 'Enviar link de redefinição' }}
+          {{ loading ? $t('auth.screens.sending') : $t('auth.screens.sendLink') }}
         </AuthButton>
       </form>
 
       <p class="mt-6 text-center text-[13.5px] text-(--ink-text-muted)">
         <RouterLink :to="{ name: 'login' }" class="text-(--brand-primary) hover:text-(--brand-secondary)">
-          Voltar para o login
+          {{ $t('auth.screens.backLogin') }}
         </RouterLink>
       </p>
     </template>

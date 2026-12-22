@@ -16,6 +16,6 @@ onMounted(async () => {
 
 <template>
   <div class="flex min-h-screen items-center justify-center">
-    <p :style="{ color: 'var(--color-text)' }">Entrando...</p>
+    <p :style="{ color: 'var(--color-text)' }">{{ $t('auth.screens.oauthLoading') }}</p>
   </div>
 </template>

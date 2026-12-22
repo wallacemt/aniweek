@@ -1,7 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import type { SystemStateConfig } from '../config'
 
 defineProps<SystemStateConfig>()
+const route = useRoute()
+const stateKey = computed(() => ({
+  'not-found': 'notFound',
+  'server-error': 'serverError',
+  forbidden: 'forbidden',
+  maintenance: 'maintenance',
+  'session-expired': 'sessionExpired',
+}[String(route.name)] ?? 'notFound') as 'notFound' | 'serverError' | 'forbidden' | 'maintenance' | 'sessionExpired')
 
 function reload() {
   location.reload()
@@ -18,14 +28,14 @@ function reload() {
     />
 
     <div class="relative z-10 flex w-full max-w-md flex-col items-center gap-6 text-center">
-      <img :src="image" :alt="title" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
+      <img :src="image" :alt="$t(`shell.system.${stateKey}.title`)" width="176" height="176" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
 
-      <div class="font-mono text-[10.5px] tracking-[0.06em]" :style="{ color: accent }">{{ tag }}</div>
+      <div class="font-mono text-[10.5px] tracking-[0.06em]" :style="{ color: accent }">{{ $t(`shell.system.${stateKey}.tag`) }}</div>
       <div class="font-display text-[56px] leading-none font-extrabold" :style="{ color: accent }">{{ code }}</div>
 
       <div>
-        <div class="font-display mb-2 text-[19px] font-extrabold text-white">{{ title }}</div>
-        <p class="max-w-sm text-[13px] leading-[1.65] text-(--ink-text-muted)">{{ desc }}</p>
+        <div class="font-display mb-2 text-[19px] font-extrabold text-white">{{ $t(`shell.system.${stateKey}.title`) }}</div>
+        <p class="max-w-sm text-[13px] leading-[1.65] text-(--ink-text-muted)">{{ $t(`shell.system.${stateKey}.desc`) }}</p>
       </div>
 
       <div class="mt-1 flex gap-2.5">
@@ -35,7 +45,7 @@ function reload() {
           class="flex h-10.5 items-center rounded-[11px] px-5 text-[13px] font-bold text-white"
           style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))"
         >
-          {{ primary.label }}
+          {{ $t(`shell.system.${stateKey}.primary`) }}
         </RouterLink>
         <button
           v-else
@@ -44,7 +54,7 @@ function reload() {
           style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))"
           @click="reload"
         >
-          {{ primary.label }}
+          {{ $t(`shell.system.${stateKey}.primary`) }}
         </button>
 
         <RouterLink
@@ -52,7 +62,7 @@ function reload() {
           :to="secondary.to"
           class="flex h-10.5 items-center rounded-[11px] border border-white/12 px-4.5 text-[13px] font-semibold text-(--ink-text-muted) hover:text-(--ink-text)"
         >
-          {{ secondary.label }}
+          {{ $t(`shell.system.${stateKey}.secondary`) }}
         </RouterLink>
       </div>
     </div>

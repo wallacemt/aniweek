@@ -56,24 +56,24 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthShell heroSubtitle="Escolha uma senha nova para voltar a acessar seu calendário.">
-    <template #hero-title>Uma senha nova,<br />o mesmo calendário.</template>
+  <AuthShell :hero-subtitle="$t('auth.screens.resetHeroDeck')">
+    <template #hero-title>{{ $t('auth.screens.resetHero') }}</template>
 
     <div class="font-mono mb-2.5 text-[11.5px] tracking-[0.12em] text-(--brand-primary)">
-      NOVA SENHA
+      {{ $t('auth.screens.newPassword') }}
     </div>
-    <h1 class="font-display mb-2 text-[28px] font-extrabold text-(--ink-text)">Redefinir senha</h1>
-    <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">Escolha uma senha com pelo menos 8 caracteres.</p>
+    <h1 class="font-display mb-2 text-[28px] font-extrabold text-(--ink-text)">{{ $t('auth.screens.resetTitle') }}</h1>
+    <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">{{ $t('auth.screens.resetDeck') }}</p>
 
     <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
-      <AuthTextField id="password" v-model="password" :type="showPassword ? 'text' : 'password'" label="Nova senha"
-        autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+      <AuthTextField id="password" v-model="password" :type="showPassword ? 'text' : 'password'" :label="$t('auth.screens.newPassword')"
+        autocomplete="new-password" :placeholder="$t('auth.screens.passwordHint')" required>
 
       </AuthTextField>
       <AuthTextField id="confirm-password" v-model="confirmPassword" :type="showPassword ? 'text' : 'password'"
-        label="Confirmar nova senha" autocomplete="new-password" placeholder="Repita a senha" required>
+        :label="$t('auth.screens.confirmPassword')" autocomplete="new-password" :placeholder="$t('auth.screens.repeatPassword')" required>
         <template #trailing>
-          <button type="button" v-tooltip="'Mostrar ou ocultar senha'"
+          <button type="button" v-tooltip="$t('auth.screens.showPassword')"
             class="text-(--ink-text-faint) hover:text-(--ink-text)" @click="showPassword = !showPassword">
             <EyeOff v-if="showPassword" class="h-4 w-4" />
             <Eye v-else class="h-4 w-4" />
@@ -84,13 +84,13 @@ async function onSubmit() {
       <p v-if="error" class="text-sm text-(--ink-error)">{{ error }}</p>
 
       <AuthButton type="submit" :loading="loading" class="mt-1">
-        {{ loading ? 'Salvando...' : 'Redefinir senha' }}
+        {{ loading ? $t('auth.screens.saving') : $t('auth.screens.reset') }}
       </AuthButton>
     </form>
 
     <p class="mt-6 text-center text-[13.5px] text-(--ink-text-muted)">
       <RouterLink :to="{ name: 'login' }" class="text-(--brand-primary) hover:text-(--brand-secondary)">
-        Voltar para o login
+        {{ $t('auth.screens.backLogin') }}
       </RouterLink>
     </p>
   </AuthShell>

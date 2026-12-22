@@ -55,14 +55,14 @@ function loginWithProvider(provider: 'google' | 'github') {
 </script>
 
 <template>
-  <AuthShell heroSubtitle="Crie sua conta, monte seu calendário semanal e acompanhe cada episódio — grátis.">
-    <template #hero-title>Comece a organizar<br />sua temporada.</template>
+  <AuthShell :hero-subtitle="$t('landing.hero.deck')">
+    <template #hero-title>{{ $t('auth.screens.registerHero') }}</template>
 
     <div class="font-mono mb-2.5 text-[11.5px] tracking-[0.12em] text-(--brand-primary)">
-      CRIAR CONTA
+      {{ $t('auth.screens.registerEyebrow') }}
     </div>
-    <h1 class="font-display mb-2 text-[28px] font-extrabold text-(--ink-text)">Crie sua conta</h1>
-    <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">Leva menos de um minuto.</p>
+    <h1 class="font-display mb-2 text-[28px] font-extrabold text-(--ink-text)">{{ $t('auth.screens.registerTitle') }}</h1>
+    <p class="mb-6 text-[14.5px] text-(--ink-text-muted)">{{ $t('auth.screens.registerDeck') }}</p>
 
     <div class="mb-5 flex gap-3">
       <AuthProviderButton label="Google" @click="loginWithProvider('google')">
@@ -76,7 +76,7 @@ function loginWithProvider(provider: 'google' | 'github') {
     <div class="mb-5 flex items-center gap-3">
       <div class="h-px flex-1 bg-white/8" />
       <span class="font-sans text-[11px] tracking-[0.06em] text-(--ink-text-faint) uppercase">
-        ou com e-mail
+        {{ $t('auth.screens.emailOption') }}
       </span>
       <div class="h-px flex-1 bg-white/8" />
     </div>
@@ -85,7 +85,7 @@ function loginWithProvider(provider: 'google' | 'github') {
       <AuthTextField
         id="username"
         v-model="username"
-        label="Nome de usuário"
+        :label="$t('auth.screens.username')"
         autocomplete="username"
         placeholder="seu-username"
         required
@@ -93,7 +93,7 @@ function loginWithProvider(provider: 'google' | 'github') {
       <AuthTextField
         id="email"
         v-model="email"
-        label="E-mail"
+        :label="$t('auth.screens.email')"
         type="email"
         autocomplete="email"
         placeholder="voce@email.com"
@@ -103,15 +103,15 @@ function loginWithProvider(provider: 'google' | 'github') {
         id="password"
         v-model="password"
         :type="showPassword ? 'text' : 'password'"
-        label="Senha"
+        :label="$t('auth.screens.password')"
         autocomplete="new-password"
-        placeholder="Mínimo 8 caracteres"
+        :placeholder="$t('auth.screens.passwordHint')"
         required
       >
       <template #trailing>
           <button
             type="button"
-            v-tooltip="'Mostrar ou ocultar senha'"
+            v-tooltip="$t('auth.screens.showPassword')"
             class="text-(--ink-text-faint) hover:text-(--ink-text)"
             @click="showPassword = !showPassword"
           >
@@ -124,25 +124,25 @@ function loginWithProvider(provider: 'google' | 'github') {
       <p v-if="error" class="text-sm text-(--ink-error)">{{ error }}</p>
 
       <AuthButton type="submit" :loading="loading" class="mt-1">
-        {{ loading ? 'Criando...' : 'Criar conta' }}
+        {{ loading ? $t('auth.screens.registerLoading') : $t('auth.screens.create') }}
       </AuthButton>
 
       <p class="text-center text-[12px] text-(--ink-text-faint)">
-        Ao criar conta, você concorda com nossos
+        {{ $t('auth.screens.termsLead') }}
         <RouterLink :to="{ name: 'privacy', hash: '#termos' }" class="text-(--brand-primary) hover:text-(--brand-secondary)">
-          Termos de uso
+          {{ $t('auth.screens.terms') }}
         </RouterLink>
-        e nossa
+        {{ $t('auth.screens.and') }}
         <RouterLink :to="{ name: 'privacy', hash: '#privacidade' }" class="text-(--brand-primary) hover:text-(--brand-secondary)">
-          Política de Privacidade
+          {{ $t('auth.screens.privacy') }}
         </RouterLink>.
       </p>
     </form>
 
     <p class="mt-6 text-center text-[13.5px] text-(--ink-text-muted)">
-      Já tem uma conta?
+      {{ $t('auth.screens.hasAccount') }}
       <RouterLink :to="{ name: 'login' }" class="text-(--brand-primary) hover:text-(--brand-secondary)">
-        Entrar
+        {{ $t('auth.screens.login') }}
       </RouterLink>
     </p>
   </AuthShell>

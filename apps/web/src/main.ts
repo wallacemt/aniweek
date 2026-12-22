@@ -6,6 +6,8 @@ import App from './App.vue'
 import { tooltip } from './directives/tooltip'
 import { router } from './router'
 import { bindAuthRefreshHandler } from './stores/auth'
+import { i18n } from './i18n'
+import { useLocaleStore } from './stores/locale'
 
 if (import.meta.env.VITE_UMAMI_WEBSITE_ID) {
   const script = document.createElement('script')
@@ -24,6 +26,8 @@ const app = createApp(App)
 
 app.directive('tooltip', tooltip)
 app.use(pinia)
+app.use(i18n)
+await useLocaleStore().initialize()
 // Precisa vir depois de `app.use(pinia)` (ativa o Pinia) e antes do router
 // (o guard global de auth já chama a store na primeira navegação).
 bindAuthRefreshHandler()
