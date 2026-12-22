@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { CircleHelp, BarChart3, Calendar, Globe, Landmark, Palette, Search } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth'
+import LocaleSwitcher from './LocaleSwitcher.vue'
 
 // Sidebar recolhível/arrastável (design AnimeWeek Perfil.dc.html) — estado é
 // só de UI (não Pinia): nada aqui sobrevive a um reload, nem precisa.
@@ -71,13 +72,13 @@ const route = useRoute()
 // outra), por isso o design M8 (pill switcher Museu/Estatísticas na topbar)
 // não foi replicado: já é redundante com esses dois links.
 const navItems = [
-  { icon: Calendar, label: 'Calendário', to: { name: 'home' } },
-  { icon: Search, label: 'Descobrir', to: { name: 'discover' } },
-  { icon: Landmark, label: 'Museu', to: { name: 'museum' } },
-  { icon: BarChart3, label: 'Estatísticas', to: { name: 'stats' } },
-  { icon: Palette, label: 'Temas', to: { name: 'themes' } },
-  { icon: Globe, label: 'Social', to: { name: 'social' } },
-  { icon: CircleHelp, label: 'Ajuda', to: { name: 'help' } },
+  { icon: Calendar, key: 'calendar', to: { name: 'home' } },
+  { icon: Search, key: 'discover', to: { name: 'discover' } },
+  { icon: Landmark, key: 'museum', to: { name: 'museum' } },
+  { icon: BarChart3, key: 'stats', to: { name: 'stats' } },
+  { icon: Palette, key: 'themes', to: { name: 'themes' } },
+  { icon: Globe, key: 'social', to: { name: 'social' } },
+  { icon: CircleHelp, key: 'help', to: { name: 'help' } },
 ] as const
 
 const initial = computed(() => auth.user?.username?.[0]?.toUpperCase() ?? '?')
@@ -86,7 +87,7 @@ const initial = computed(() => auth.user?.username?.[0]?.toUpperCase() ?? '?')
 <template>
   <div class="relative  glass flex flex-shrink-0 flex-col gap-1 overflow-hidden py-7 px-4 " :style="{
     width: `${width}px`,
-    transition: drag.active ? 'none' : 'width 0.28s cubic-bezier(.4,0,.2,1)',
+    transition: 'none',
     background:
       'radial-gradient(ellipse 260px 220px at 15% 0%, rgba(139,92,246,0.24), transparent 60%), radial-gradient(ellipse 240px 280px at 100% 90%, rgba(56,189,248,0.2), transparent 65%), rgba(0,0,0,0.6)',
     boxShadow: 'inset -1px 0 0 rgba(255,255,255,0.06), 14px 0 50px rgba(79,142,247,0.12)',
@@ -98,15 +99,15 @@ const initial = computed(() => auth.user?.username?.[0]?.toUpperCase() ?? '?')
       <div class="h-9 w-0.75 rounded-full bg-white/20" />
     </div>
 
-    <RouterLink :to="{ name: 'home' }" v-tooltip="'Calendário'" class="relative z-[2] flex items-center gap-2.5 overflow-hidden px-1.5 pb-6">
+    <RouterLink :to="{ name: 'home' }" v-tooltip="$t('shell.calendar')" class="relative z-[2] flex items-center gap-2.5 overflow-hidden px-1.5 pb-6">
       <img src="../assets/icon_with_bg.png" alt="" class="h-12.5 w-12.5 flex-shrink-0 object-contain rounded-2xl" />
       <div v-if="expanded" class="overflow-hidden whitespace-nowrap">
         <div class="font-display text-base font-extrabold text-white">AnimeWeek</div>
-        <div class="text-[10.5px] text-(--ink-text-faint)">Organize seus animes.</div>
+        <div class="text-[10.5px] text-(--ink-text-faint)">{{ $t('shell.tagline') }}</div>
       </div>
     </RouterLink>
 
-    <component :is="item.to ? RouterLink : 'div'" v-for="item in navItems" :key="item.label" v-tooltip="item.label"
+    <component :is="item.to ? RouterLink : 'div'" v-for="item in navItems" :key="item.key" v-tooltip="$t(`shell.${item.key}`)"
       v-bind="item.to ? { to: item.to } : {}"
       class="relative z-[2] flex items-center gap-2.5 overflow-hidden rounded-[10px] px-2.5 py-2.75 text-sm whitespace-nowrap"
       :class="item.to
@@ -116,12 +117,14 @@ const initial = computed(() => auth.user?.username?.[0]?.toUpperCase() ?? '?')
         : 'cursor-not-allowed text-(--ink-text-faint)/60'
         ">
       <component :is="item.icon" :size="17" :stroke-width="2" />
-      <span v-if="expanded">{{ item.label }}</span>
+      <span v-if="expanded">{{ $t(`shell.${item.key}`) }}</span>
     </component>
 
     <div class="relative z-[2] flex-1" />
 
-    <RouterLink :to="{ name: 'profile' }" v-tooltip="'Meu perfil'"
+    <div class="relative z-[2] mb-2 flex justify-center"><LocaleSwitcher up /></div>
+
+    <RouterLink :to="{ name: 'profile' }" v-tooltip="$t('shell.profile')"
       class="relative justify-center lg:justify-start flex items-center gap-2.5 overflow-hidden rounded-xl   px-2.5 py-3 whitespace-nowrap"
       :style="{
         background: 'linear-gradient(135deg, rgba(139,92,246,0.15), rgba(79,142,247,0.12))',
@@ -135,7 +138,7 @@ const initial = computed(() => auth.user?.username?.[0]?.toUpperCase() ?? '?')
       </div>
       <div v-if="expanded">
         <div class="text-[13px] font-semibold text-(--ink-text)">{{ auth.user?.username }}</div>
-        <div class="text-[11px]" style="color: #ddd6fe">Perfil</div>
+        <div class="text-[11px]" style="color: #ddd6fe">{{ $t('shell.profile') }}</div>
       </div>
     </RouterLink>
   </div>

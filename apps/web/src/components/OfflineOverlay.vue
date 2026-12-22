@@ -34,18 +34,17 @@ onUnmounted(() => {
   <div v-if="isOffline"
     class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-(--ink-bg)/97 px-6 text-center backdrop-blur-sm">
     <div class="flex  items-center justify-center rounded-3xl">
-      <img src="/system/offline.webp" alt="offline" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
+      <img src="/system/offline.webp" alt="" aria-hidden="true" width="176" height="176" class="h-44 w-44 rounded-3xl object-cover shadow-2xl" />
     </div>
     <div>
-      <div class="font-display mb-2 text-[19px] font-extrabold text-white">Perdemos o sinal.</div>
+      <div class="font-display mb-2 text-[19px] font-extrabold text-white">{{ $t('shell.offlineTitle') }}</div>
       <p class="max-w-sm text-[13px] leading-[1.65] text-(--ink-text-muted)">
-        Parece que sua internet caiu. Verifique a conexão — seu progresso local fica salvo e sincroniza quando
-        voltar.
+        {{ $t('shell.offline') }}
       </p>
     </div>
     <button type="button" class="flex h-10.5 items-center rounded-[11px] px-5 text-[13px] font-bold text-white"
       style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))" @click="reload">
-      Tentar reconectar
+      {{ $t('shell.reconnect') }}
     </button>
   </div>
 </template>

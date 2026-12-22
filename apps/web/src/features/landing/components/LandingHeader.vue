@@ -6,6 +6,7 @@ import { artSize, sticker } from '../media'
 import AppWordmark from './AppWordmark.vue'
 import CtaButton from './CtaButton.vue'
 import ScrollProgress from './ui/ScrollProgress.vue'
+import LocaleSwitcher from '../../../components/LocaleSwitcher.vue'
 
 const props = defineProps<{
   navigateAnchor: (event: MouseEvent) => void
@@ -108,6 +109,7 @@ onScopeDispose(() => {
           :aria-current="copy.nav.links[active]?.id === link.id ? 'location' : undefined" @click="navigateAnchor">{{ link.label }}</a>
       </nav>
       <div class="header-actions">
+        <LocaleSwitcher />
         <CtaButton :to="{ name: 'login' }" variant="ghost" size="sm">{{ copy.auth.signIn }}</CtaButton>
         <CtaButton :to="{ name: 'register' }" size="sm">{{ copy.auth.start }}</CtaButton>
       </div>
@@ -129,6 +131,7 @@ onScopeDispose(() => {
       <nav class="lp-display" :aria-label="copy.nav.label">
         <a v-for="link in copy.nav.links" :key="link.id" :href="'#' + link.id" @click="go">{{ link.label }}</a>
       </nav>
+      <LocaleSwitcher />
       <img class="sheet-sticker" :src="sticker(15)" v-bind="artSize('stickers/sticker-15')" loading="lazy" alt="" />
       <CtaButton :to="{ name: 'register' }" @click="hideMenu">{{ copy.auth.start }}</CtaButton>
     </div>
@@ -144,6 +147,11 @@ onScopeDispose(() => {
 .compact .header-inner { max-width:61rem; min-height:3.55rem; border-color:#f0dcff30; border-radius:4rem; background:#180f29e8; backdrop-filter:blur(16px); box-shadow:0 .5rem 2rem #09051277; }
 .landing-brand { transform-origin:left; transition:transform .28s; }
 .compact .landing-brand { transform:scale(.73); }
+.header-actions { gap:.4rem; }
+.header-actions :deep(.cta-button[data-variant='ghost'] .cta-icon) { display:none; }
+.compact .header-actions { gap:.25rem; }
+.compact .header-actions :deep(.cta-button) { min-block-size:2.2rem; padding:.3rem .8rem; font-size:.88rem; --lift:2px; }
+.compact .header-actions :deep(.cta-icon) { width:.95em; height:.95em; }
 .desktop-nav,.header-actions { display:flex; align-items:center; gap:.65rem; font-weight:700; font-size:.88rem; }
 .desktop-nav { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:0; isolation:isolate; }
 .desktop-nav a { padding:.58rem; text-align:center; white-space:nowrap; }

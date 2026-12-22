@@ -46,8 +46,8 @@ onMounted(verify)
 </script>
 
 <template>
-  <AuthShell heroSubtitle="Falta pouco: confirme seu e-mail para liberar os recursos que dependem dele.">
-    <template #hero-title>Só mais<br />um passo.</template>
+  <AuthShell :hero-subtitle="$t('auth.screens.verifyDeck')">
+    <template #hero-title>{{ $t('auth.screens.verifyHero') }}</template>
 
     <div class="flex flex-col items-center py-6 text-center">
       <div
@@ -64,20 +64,20 @@ onMounted(verify)
       </div>
 
       <h1 class="font-display mb-2 text-[22px] font-extrabold text-(--ink-text)">
-        <template v-if="status === 'verifying'">Verificando seu e-mail...</template>
-        <template v-else-if="status === 'success'">E-mail verificado!</template>
-        <template v-else>Não foi possível verificar</template>
+        <template v-if="status === 'verifying'">{{ $t('auth.screens.verifying') }}</template>
+        <template v-else-if="status === 'success'">{{ $t('auth.screens.verified') }}</template>
+        <template v-else>{{ $t('auth.screens.verifyError') }}</template>
       </h1>
       <p class="mb-6 max-w-[280px] text-[14.5px] text-(--ink-text-muted)">
-        <template v-if="status === 'verifying'">Isso leva só um instante.</template>
+        <template v-if="status === 'verifying'">{{ $t('auth.screens.moment') }}</template>
         <template v-else-if="status === 'success'">
-          Sua conta já está com o e-mail confirmado.
+          {{ $t('auth.screens.verifiedDeck') }}
         </template>
         <template v-else>{{ error }}</template>
       </p>
 
       <AuthButton v-if="status !== 'verifying'" class="max-w-[220px]" @click="router.push({ name: 'login' })">
-        {{ status === 'success' ? 'Ir para o login' : 'Voltar para o login' }}
+        {{ status === 'success' ? $t('auth.screens.goLogin') : $t('auth.screens.backLogin') }}
       </AuthButton>
     </div>
   </AuthShell>

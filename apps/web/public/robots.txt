@@ -1,6 +1,16 @@
-# Origem própria — o Cloudflare acrescenta seu bloco de Content-Signal
-# (busca sim, treino de IA não) por cima deste arquivo, na borda.
+# Origem própria — o Cloudflare acrescenta seu bloco Content-Signal na borda.
 User-agent: *
 Allow: /
+Disallow: /profile
+Disallow: /themes
+Disallow: /museu
+Disallow: /estatisticas
+Disallow: /social
+Disallow: /ajuda
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /oauth-callback
+Disallow: /en/reset-password
+Disallow: /es/reset-password
 
 Sitemap: https://aniweek.wallacedev.com.br/sitemap.xml

@@ -3,10 +3,11 @@ import { computed, onMounted, onScopeDispose, ref } from 'vue'
 import brandMark from '../assets/landing/loader/brand-mark.webp?no-inline'
 import mascot from '../assets/landing/loader/watch.webp?no-inline'
 import AppWordmark from '../features/landing/components/AppWordmark.vue'
-import { loaderCopy } from './app-loader/copy'
+import { i18n } from '../i18n'
 
 const current = ref(0)
-const message = computed(() => loaderCopy.status[current.value])
+const statuses = computed(() => i18n.global.tm('shell.loader.status') as string[])
+const message = computed(() => statuses.value[current.value])
 const stickers = [
   { x: '9%', y: '23%', turn: '-16deg' },
   { x: '74%', y: '2%', turn: '10deg' },
@@ -19,7 +20,7 @@ let timer: number | undefined
 
 onMounted(() => {
   timer = window.setInterval(() => {
-    current.value = (current.value + 1) % loaderCopy.status.length
+    current.value = (current.value + 1) % statuses.value.length
   }, 2800)
 })
 onScopeDispose(() => window.clearInterval(timer))

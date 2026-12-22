@@ -23,10 +23,14 @@ import { hadPriorSession, useAuthStore } from "../stores/auth";
 declare module "vue-router" {
   interface RouteMeta {
     requiresAuth?: boolean;
+    seo?: { title: string; description: string; noindex?: boolean };
   }
 }
 
 import HelpView from '../features/help/views/HelpView.vue';
+import { useLocaleStore } from '../stores/locale'
+import { locales, type Locale } from '../i18n'
+import { updateSeo } from '../composables/useSeo'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -37,13 +41,17 @@ export const router = createRouter({
     // auditoria SEO (a home não pode mais redirecionar direto pro /login).
     {
       path: "/",
+      alias: ['/en/', '/es/'],
       name: "home",
       component: RootView,
+      meta: { seo: { title: 'home', description: 'home' } },
     },
     {
       path: "/privacidade",
+      alias: ['/en/privacy', '/es/privacidad'],
       name: "privacy",
       component: PrivacyView,
+      meta: { seo: { title: 'privacy', description: 'privacy' } },
     },
     {
       path: "/profile",
@@ -100,8 +108,8 @@ export const router = createRouter({
       component: AnimeDetailView,
       meta: { requiresAuth: true },
     },
-    { path: "/login", name: "login", component: LoginView },
-    { path: "/register", name: "register", component: RegisterView },
+    { path: "/login", alias: ['/en/login', '/es/login'], name: "login", component: LoginView, meta: { seo: { title: 'login', description: 'login', noindex: true } } },
+    { path: "/register", alias: ['/en/register', '/es/registro'], name: "register", component: RegisterView, meta: { seo: { title: 'register', description: 'register', noindex: true } } },
     {
       path: "/forgot-password",
       name: "forgot-password",
@@ -153,6 +161,19 @@ export const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  const prefixLocale: Locale | undefined = to.path.startsWith('/en/') || to.path === '/en' ? 'en' : to.path.startsWith('/es/') || to.path === '/es' ? 'es' : undefined
+  const locale = useLocaleStore()
+  if (prefixLocale && locales.includes(prefixLocale)) await locale.setLocale(prefixLocale)
+  else if (!prefixLocale && ['home', 'privacy', 'login', 'register'].includes(String(to.name)) && locale.current !== 'pt-BR') {
+    const localizedPath: Record<string, Partial<Record<Locale, string>>> = {
+      home: { en: '/en/', es: '/es/' },
+      privacy: { en: '/en/privacy', es: '/es/privacidad' },
+      login: { en: '/en/login', es: '/es/login' },
+      register: { en: '/en/register', es: '/es/registro' },
+    }
+    const target = localizedPath[String(to.name)]?.[locale.current]
+    if (target) return { path: target, query: to.query, hash: to.hash, replace: true }
+  }
   const auth = useAuthStore();
   // Memoizado dentro da própria store (ver stores/auth.ts) — o boot do
   // App.vue (loading global) chama o mesmo restoreSession() em paralelo, e
@@ -172,3 +193,5 @@ router.beforeEach(async (to) => {
  
   return true;
 });
+
+router.afterEach((to) => updateSeo(to, useLocaleStore().current))

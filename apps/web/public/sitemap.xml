@@ -1,27 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Estático de propósito: o app é uma SPA sem SSR por rota (ver ADR em
-     CLAUDE.md), então só listamos aqui as rotas que já são úteis sem login.
-     Ao ganhar SSR/prerender (roadmap da auditoria SEO), passa a ser gerado
-     no build em vez de mantido à mão. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://aniweek.wallacedev.com.br/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/" />
+    <changefreq>weekly</changefreq><priority>1.0</priority>
   </url>
   <url>
-    <loc>https://aniweek.wallacedev.com.br/login</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://aniweek.wallacedev.com.br/en/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/" />
+    <changefreq>weekly</changefreq><priority>1.0</priority>
   </url>
   <url>
-    <loc>https://aniweek.wallacedev.com.br/register</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <loc>https://aniweek.wallacedev.com.br/es/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/" />
+    <changefreq>weekly</changefreq><priority>1.0</priority>
   </url>
   <url>
     <loc>https://aniweek.wallacedev.com.br/privacidade</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://aniweek.wallacedev.com.br/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <changefreq>yearly</changefreq><priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://aniweek.wallacedev.com.br/es/privacidad</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://aniweek.wallacedev.com.br/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://aniweek.wallacedev.com.br/es/privacidad" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aniweek.wallacedev.com.br/privacidade" />
+    <changefreq>yearly</changefreq><priority>0.2</priority>
   </url>
 </urlset>

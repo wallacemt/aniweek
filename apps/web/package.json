@@ -7,7 +7,8 @@
     "dev": "vite --host",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc -b"
+    "typecheck": "vue-tsc -b",
+    "i18n:check": "bun run scripts/check-i18n.ts"
   },
   "dependencies": {
     "@aniweek/shared": "workspace:*",
@@ -25,6 +26,7 @@
     "tailwindcss": "^4.3.2",
     "vue": "^3.5.39",
     "vue-draggable-plus": "^0.6.1",
+    "vue-i18n": "^11.5.2",
     "vue-router": "^5.1.0",
     "zod": "^4.4.3"
   },

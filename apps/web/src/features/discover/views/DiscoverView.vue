@@ -28,12 +28,12 @@ function searchNow() {
   store.search(input.value)
 }
 
-const FILTERS: { value: AnimeFilter; label: string }[] = [
-  { value: 'all', label: 'Todos' },
-  { value: 'tv', label: 'TV' },
-  { value: 'movie', label: 'Filme' },
-  { value: 'airing', label: 'Em exibição' },
-  { value: 'top', label: 'Melhor avaliados' },
+const FILTERS: { value: AnimeFilter; key: string }[] = [
+  { value: 'all', key: 'all' },
+  { value: 'tv', key: 'tv' },
+  { value: 'movie', key: 'movie' },
+  { value: 'airing', key: 'airing' },
+  { value: 'top', key: 'top' },
 ]
 
 function clearSearch() {
@@ -58,14 +58,14 @@ const communityOpen = ref(true)
 </script>
 
 <template>
-  <AppShell title="Descobrir animes" subtitle="Busca via API">
+  <AppShell :title="$t('discover.title')" :subtitle="$t('discover.search')">
     <div class="flex h-full flex-col">
       <div class="flex-shrink-0 border-b px-8 pt-6 pb-4.5" style="border-color: rgba(255, 255, 255, 0.06)">
         <div class="mb-3.5 flex gap-3">
           <div class="flex h-11.5 flex-1 items-center gap-2.5 rounded-xl border px-4"
             style="border-color: rgba(139, 92, 246, 0.35); background: rgba(255, 255, 255, 0.04); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.08)">
             <Search :size="16" class="text-(--ink-text-muted)" />
-            <input v-model="input" type="text" placeholder="Buscar por título, gênero, temporada..."
+            <input v-model="input" type="text" :placeholder="$t('discover.searchPlaceholder')"
               class="flex-1 bg-transparent text-sm text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)"
               @keyup.enter="searchNow" />
           </div>
@@ -77,12 +77,12 @@ const communityOpen = ref(true)
               ? { background: 'linear-gradient(135deg, #8b5cf6, #4f8ef7)' }
               : { borderColor: 'rgba(255,255,255,0.1)' }
               " @click="store.setFilter(f.value)">
-            {{ f.label }}
+            {{ f.value === 'tv' ? 'TV' : $t(`discover.filters.${f.key}`) }}
           </button>
           <select :value="store.genre ?? ''" @change="onGenreChange"
             class="rounded-full border px-3.5 py-1.75 text-[12.5px] font-semibold text-(--ink-text-muted) outline-none"
             style="border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.04)">
-            <option value="">Todos os gêneros</option>
+            <option value="">{{ $t('discover.allGenres') }}</option>
             <option v-for="g in ANIME_GENRES" :key="g" :value="g">{{ g }}</option>
           </select>
         </div>
@@ -94,7 +94,7 @@ const communityOpen = ref(true)
       <div v-if="store.communityPopular.length > 0"
         class="flex-shrink-0 border-b px-8" style="border-color: rgba(255, 255, 255, 0.06)">
         <button type="button" class="flex w-full items-center justify-between py-3 text-left" @click="communityOpen = !communityOpen">
-          <span class="text-[12.5px] font-bold text-(--ink-text-muted)">🔥 Populares na comunidade</span>
+          <span class="text-[12.5px] font-bold text-(--ink-text-muted)">{{ $t('discover.community') }}</span>
           <ChevronDown :size="15" class="text-(--ink-text-faint) transition-transform duration-200" :class="{ 'rotate-180': !communityOpen }" />
         </button>
         <div v-show="communityOpen" class="flex gap-4 overflow-x-auto pb-4">
@@ -104,7 +104,7 @@ const communityOpen = ref(true)
               <img v-if="anime.imageUrl" :src="anime.imageUrl" :alt="anime.title" class="h-full w-full object-cover" />
             </div>
             <div class="truncate text-[11.5px] font-semibold text-(--ink-text)">{{ anime.title }}</div>
-            <div class="text-[10.5px] text-(--ink-text-faint)">{{ anime.entryCount }} calendário{{ anime.entryCount === 1 ? '' : 's' }}</div>
+            <div class="text-[10.5px] text-(--ink-text-faint)">{{ anime.entryCount }} {{ $t('discover.calendarCount', anime.entryCount) }}</div>
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@ const communityOpen = ref(true)
               style="background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.25)">
               ⚠️
             </div>
-            <div class="font-display text-[16.5px] font-bold text-white">Não foi possível buscar agora</div>
+            <div class="font-display text-[16.5px] font-bold text-white">{{ $t('discover.searchError') }}</div>
             <p class="max-w-85 text-[13px] leading-relaxed text-(--ink-text-faint)">{{ store.error }}</p>
           </div>
 
@@ -132,13 +132,13 @@ const communityOpen = ref(true)
               style="background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08)">
               😕
             </div>
-            <div class="font-display text-[16.5px] font-bold text-white">Nenhum resultado encontrado</div>
+            <div class="font-display text-[16.5px] font-bold text-white">{{ $t('discover.emptyTitle') }}</div>
             <p class="max-w-85 text-[13px] leading-relaxed text-(--ink-text-faint)">
-              Não encontramos animes para "{{ store.query }}". Verifique a grafia ou tente outro termo.
+              {{ $t('discover.emptyDescription', { query: store.query }) }}
             </p>
             <button type="button" class="rounded-[10px] border px-5 py-2.5 text-sm text-(--ink-text-muted)"
               style="border-color: rgba(255, 255, 255, 0.12)" @click="clearSearch">
-              Limpar busca
+              {{ $t('discover.clearSearch') }}
             </button>
           </div>
 
@@ -153,10 +153,10 @@ const communityOpen = ref(true)
               <button type="button" :disabled="store.loading"
                 class="rounded-[10px] border px-5 py-2.5 text-sm text-(--ink-text-muted) disabled:opacity-50"
                 style="border-color: rgba(255, 255, 255, 0.12)" @click="store.loadMore">
-                {{ store.loading ? 'Carregando...' : 'Carregar mais' }}
+                {{ store.loading ? $t('discover.loadingMore') : $t('discover.loadMore') }}
               </button>
               <p class="text-[11.5px] text-(--ink-text-faint)">
-                Página {{ store.page }}{{ store.lastPage ? ` de ${store.lastPage}` : '' }}
+                {{ $t('discover.page') }} {{ store.page }}{{ store.lastPage ? ` ${$t('discover.of')} ${store.lastPage}` : '' }}
               </p>
             </div>
           </template>
