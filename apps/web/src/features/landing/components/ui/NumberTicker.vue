@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Adaptado de Magic UI (MIT) — https://magicui.design/docs/components/number-ticker
 import { computed, ref, watchEffect } from 'vue'
+import { activeLanguage } from '../../../../lib/format'
 import { motionQuery, useLandingMedia } from '../../composables/useLandingMedia'
 import { useNearViewport } from '../../composables/useNearViewport'
 
@@ -9,7 +10,7 @@ const el = ref<HTMLElement>()
 const seen = useNearViewport(el, '0px', true)
 const animate = useLandingMedia(motionQuery)
 const display = ref(0)
-const format = computed(() => new Intl.NumberFormat('pt-BR', {
+const format = computed(() => new Intl.NumberFormat(activeLanguage(), {
   minimumFractionDigits: props.decimals,
   maximumFractionDigits: props.decimals,
 }))

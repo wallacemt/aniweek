@@ -2,12 +2,19 @@
 import { computed } from 'vue'
 import { useThemeStore } from '../../../stores/theme'
 import { seasonMeta } from '../../../lib/season-meta'
+import { formatDate } from '../../../lib/format'
+import { Season } from '@aniweek/shared'
 import PosterCarousel from './PosterCarousel.vue'
 
 defineProps<{ subtitle: string }>()
 
 const theme = useThemeStore()
 const meta = computed(() => seasonMeta[theme.season])
+const firstMonth = { [Season.WINTER]: 0, [Season.SPRING]: 3, [Season.SUMMER]: 6, [Season.FALL]: 9 }
+const range = computed(() => {
+  const start = firstMonth[theme.season]
+  return [start, start + 2].map((month) => formatDate(new Date(2024, month, 1), { month: 'short' })).join('–')
+})
 </script>
 
 <template>
@@ -45,7 +52,7 @@ const meta = computed(() => seasonMeta[theme.season])
           AnimeWeek
         </span>
         <span class="font-mono text-[9.5px] tracking-[0.2em] text-white/35 uppercase">
-          Organize · Assista · Curta
+          {{ $t('auth.tagline') }}
         </span>
       </div>
     </div>
@@ -69,8 +76,8 @@ const meta = computed(() => seasonMeta[theme.season])
     <div v-motion
       class="relative z-10 inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/6 px-3.5 py-1.5 text-[12.5px] text-[#d8dae3]"
       :initial="{ opacity: 0, y: 10 }" :enter="{ opacity: 1, y: 0, transition: { duration: 400, delay: 340 } }">
-      <span>{{ meta.emoji }}</span> {{ meta.label }} {{ new Date().getFullYear() }} ·
-      {{ meta.range }}
+      <span>{{ meta.emoji }}</span> {{ $t(`calendar.season${theme.season}`) }} {{ new Date().getFullYear() }} ·
+      {{ range }}
     </div>
   </div>
 </template>

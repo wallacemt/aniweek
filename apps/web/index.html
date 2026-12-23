@@ -12,9 +12,8 @@
     />
     <meta name="theme-color" content="#05060B" />
 
-    <!-- SPA sem SSR por rota: só a home (/) tem canonical correto hoje.
-         Demais rotas públicas herdam este mesmo <head> — ver auditoria SEO,
-         Fase 2 (SSR/prerender) antes de generalizar isso por rota. -->
+    <!-- Head da home em pt-BR. As demais rotas públicas ganham HTML próprio no
+         build (scripts/prerender-head.ts); em runtime quem atualiza é o useSeo. -->
     <link rel="canonical" href="https://aniweek.wallacedev.com.br/" />
 
     <!-- Favicons (ver public/) -->

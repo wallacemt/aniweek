@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs'
+import { createI18n } from 'vue-i18n'
 
 const locales = ['pt-BR', 'en', 'es'] as const
 const localeRoot = new URL('../src/i18n/locales/', import.meta.url)
@@ -66,5 +67,16 @@ for (const locale of locales.filter((value) => value !== 'pt-BR')) {
     }
   }
 }
+// Compila cada mensagem: sintaxe inválida (ex.: "@" cru, que o vue-i18n lê como
+// link para outra chave) só estoura no render e derruba a tela inteira.
+for (const [path, value] of localizedValues) {
+  const compiler = createI18n({ legacy: false, locale: 'x', messages: { x: { message: value } } })
+  try {
+    compiler.global.t('message')
+  } catch (error) {
+    console.error(`${path}: mensagem inválida (${(error as Error).message.split('\n')[0]})`)
+    failures++
+  }
+}
 if (failures) process.exitCode = 1
-else console.log(`i18n: ${locales.length} locales × ${domains.length} domínios, chaves e placeholders conferidos.`)
+else console.log(`i18n: ${locales.length} locales × ${domains.length} domínios, chaves, placeholders e sintaxe conferidos.`)

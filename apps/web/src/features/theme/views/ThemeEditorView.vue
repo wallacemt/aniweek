@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { Check, ImagePlus, Loader2, Sparkles, Trash2 } from 'lucide-vue-next'
 import { Season } from '@aniweek/shared'
 import AppShell from '../../../components/AppShell.vue'
@@ -28,10 +28,10 @@ const PRESETS = [
 
 const SWATCHES = ['#8B5CF6', '#4F8EF7', '#EC4899', '#0EA5E9', '#22D3EE', '#F97316', '#5EEAD4', '#F43F5E']
 
-const seasonOptions = [
+const seasonOptions = computed(() => [
   { value: '', label: t('theme.noSeason') },
   ...Object.values(Season).map((s) => ({ value: s as string, label: `${seasonMeta[s].emoji} ${t(`theme.seasonNames.${s.toLowerCase()}`)}` })),
-]
+])
 
 const form = reactive({
   name: '',

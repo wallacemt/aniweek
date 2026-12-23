@@ -3,20 +3,20 @@ import { landingCopy } from '../copy'
 import { ChevronDown } from 'lucide-vue-next'
 import { artSize, landingArt } from '../media'
 
-const { questions, title } = landingCopy.faq
+const copy = landingCopy.faq
 </script>
 
 <template>
   <section id="faq" tabindex="-1" class="landing-section" aria-labelledby="faq-title">
     <div class="landing-shell faq-layout">
       <header class="landing-section-head">
-        <h2 class="lp-display" id="faq-title">{{ title }}</h2>
+        <h2 class="lp-display" id="faq-title">{{ copy.title }}</h2>
         <img class="faq-cat" :src="landingArt('mascot/sleep')" v-bind="artSize('mascot/sleep')" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       </header>
       <div class="faq-questions">
         <details
-          v-for="(item, index) in questions"
-          :key="item.question"
+          v-for="(item, index) in copy.questions"
+          :key="index"
           name="landing-faq"
           :open="index === 0"
         >

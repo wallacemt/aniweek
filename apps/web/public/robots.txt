@@ -7,6 +7,8 @@ Disallow: /museu
 Disallow: /estatisticas
 Disallow: /social
 Disallow: /ajuda
+Disallow: /en/help
+Disallow: /es/ayuda
 Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /oauth-callback
