@@ -148,8 +148,11 @@ onScopeDispose(() => {
 .landing-brand { transform-origin:left; transition:transform .28s; }
 .compact .landing-brand { transform:scale(.73); }
 .header-actions { gap:.4rem; }
+.header-actions :deep(.cta-button) { white-space:nowrap; }
 .header-actions :deep(.cta-button[data-variant='ghost'] .cta-icon) { display:none; }
 .compact .header-actions { gap:.25rem; }
+.compact .header-inner { padding-inline:1.5rem 1rem; }
+.compact .desktop-nav a { padding-inline:.45rem; }
 .compact .header-actions :deep(.cta-button) { min-block-size:2.2rem; padding:.3rem .8rem; font-size:.88rem; --lift:2px; }
 .compact .header-actions :deep(.cta-icon) { width:.95em; height:.95em; }
 .desktop-nav,.header-actions { display:flex; align-items:center; gap:.65rem; font-weight:700; font-size:.88rem; }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppShell from '../../../components/AppShell.vue'
 import { useI18n } from 'vue-i18n'
@@ -6,8 +7,8 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const tutorialIds = ['calendar', 'progress', 'seasons', 'museum', 'social'] as const
 const faqIds = ['releaseDate', 'sharedEdit', 'backlog', 'airing', 'duplicates', 'museumRemoval', 'welcomeAgain', 'iconButtons'] as const
-const tutorials = tutorialIds.map(id => ({ id, title: t(`help.tutorials.${id}.title`), steps: [1, 2, 3].map(step => t(`help.tutorials.${id}.step${step}`)) }))
-const faqs = faqIds.map(id => ({ question: t(`help.faqs.${id}.question`), answer: t(`help.faqs.${id}.answer`) }))
+const tutorials = computed(() => tutorialIds.map(id => ({ id, title: t(`help.tutorials.${id}.title`), steps: [1, 2, 3].map(step => t(`help.tutorials.${id}.step${step}`)) })))
+const faqs = computed(() => faqIds.map(id => ({ question: t(`help.faqs.${id}.question`), answer: t(`help.faqs.${id}.answer`) })))
 </script>
 
 <template>

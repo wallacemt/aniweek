@@ -11,13 +11,21 @@ export function landingArt(file: string) {
 }
 
 const dayIds = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom', 'extra'] as const
+// Getters, não valores: este módulo avalia uma vez só, e um texto lido aqui
+// ficaria preso no idioma do primeiro carregamento. Lido no render, o getter
+// passa pelo locale reativo do vue-i18n e acompanha a troca de idioma.
 export const weekdays = dayIds.map((id, index) => {
-  const [label, short] = landingCopy.week.days[index] ?? landingCopy.week.days[7]
-  return { id, label, short, weekday: index === 7 ? -1 : (index + 1) % 7 }
+  const text = () => landingCopy.week.days[index] ?? landingCopy.week.days[7]
+  return {
+    id,
+    get label() { return text()[0] },
+    get short() { return text()[1] },
+    weekday: index === 7 ? -1 : (index + 1) % 7,
+  }
 })
 
 export const statuses = ['planejado', 'assistindo', 'completo', 'pausado', 'abandonado'].map(
-  (id, index) => ({ id, label: landingCopy.how.statuses[index] }),
+  (id, index) => ({ id, get label() { return landingCopy.how.statuses[index] } }),
 )
 
 export const sticker = (index: number) => landingArt(stickerName(index))

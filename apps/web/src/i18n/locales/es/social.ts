@@ -7,7 +7,7 @@ export default {
   'viewOnly': 'Solo lectura',
   'cannotEdit': 'No se pueden editar el calendario ni las notas',
   'invite': 'Invitar por usuario',
-  'usernamePlaceholder': '@usuario',
+  'usernamePlaceholder': "{'@'}usuario",
   'noInvites': 'Aún no has invitado a nadie.',
   'notifications': 'Notificaciones',
   'noNotifications': 'Aún no hay notificaciones.',
@@ -40,7 +40,7 @@ export default {
   'inviteAction': 'Invitar',
   'peopleWithAccess': 'Personas con acceso',
   'personCount': 'ninguna persona | 1 persona | {n} personas',
-  'since': 'Acceso para @{username} desde {date}',
+  'since': "Acceso para {'@'}{username} desde {date}",
   'visualization': 'Solo lectura',
   'revoke': 'Revocar',
   'markAllRead': 'Marcar todo como leído',
@@ -77,7 +77,7 @@ export default {
   'revokeError': 'No se pudo revocar el acceso',
   'unfollowError': 'No se pudo dejar de seguir al usuario',
   'toggleShareError': 'No se pudo actualizar el enlace',
-  'calendarTitle': 'Calendario de @{username} · AnimeWeek',
+  'calendarTitle': "Calendario de {'@'}{username} · AnimeWeek",
   'episodeOngoing': 'Ep. {n} · en emisión',
   'episodeCount': 'Episodio {current} de {total}'
 }

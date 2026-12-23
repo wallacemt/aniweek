@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { useNearViewport } from '../composables/useNearViewport'
 import { motionQuery, useLandingMedia } from '../composables/useLandingMedia'
 import { landingCopy } from '../copy'
 import { artSize, landingArt, statuses, sticker, stickerName } from '../media'
 
 const copy = landingCopy.how
-const steps = [
+const steps = computed(() => [
   { ...copy.steps[0], art: 'step-1-search', mascot: 'side', sticker: 10 },
   { ...copy.steps[1], art: 'step-2-plan', mascot: 'plan', sticker: 13 },
   { ...copy.steps[2], art: 'step-3-watch', mascot: 'back', sticker: 22 },
-]
+])
 const last = ref<HTMLElement>()
 const visible = useNearViewport(last)
 const animate = useLandingMedia(motionQuery)

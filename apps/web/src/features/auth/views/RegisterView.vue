@@ -87,7 +87,7 @@ function loginWithProvider(provider: 'google' | 'github') {
         v-model="username"
         :label="$t('auth.screens.username')"
         autocomplete="username"
-        placeholder="seu-username"
+        :placeholder="$t('auth.usernamePlaceholder')"
         required
       />
       <AuthTextField

@@ -12,7 +12,7 @@ const theme = useThemeStore()
     <img src="../../../assets/icon_with_text_and_bg.png" alt="" class="h-32 w-60 object-contain" />
     <!-- <span class="font-display text-base font-extrabold text-(--ink-text)">AnimeWeek</span> -->
     <span class="ml-auto text-xs text-(--ink-text-muted)">
-      {{ seasonMeta[theme.season].emoji }} {{ seasonMeta[theme.season].label }}
+      {{ seasonMeta[theme.season].emoji }} {{ $t(`calendar.season${theme.season}`) }}
     </span>
   </div>
 </template>

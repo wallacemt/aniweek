@@ -22,7 +22,9 @@ async function change(value: Locale) {
   open.value = false
   await locale.setLocale(value)
   const path = publicPaths[String(route.name)]?.[value]
-  if (path) await router.push(path)
+  // force: os caminhos por idioma são aliases da mesma rota, e o vue-router
+  // descartaria a navegação como duplicada, deixando a URL no idioma antigo.
+  if (path) await router.push({ path, query: route.query, hash: route.hash, force: true })
 }
 </script>
 <template>

@@ -1,19 +1,7 @@
 import type { RouteLocationNormalized } from 'vue-router'
 import type { Locale } from '../i18n'
+import { origin, routePaths, seoCopy as copy } from '../lib/seo-data'
 
-const origin = 'https://aniweek.wallacedev.com.br'
-const routePaths: Record<string, Record<Locale, string>> = {
-  home: { 'pt-BR':'/', en:'/en/', es:'/es/' },
-  privacy: { 'pt-BR':'/privacidade', en:'/en/privacy', es:'/es/privacidad' },
-  help: { 'pt-BR':'/ajuda', en:'/en/help', es:'/es/ayuda' },
-  login: { 'pt-BR':'/login', en:'/en/login', es:'/es/login' },
-  register: { 'pt-BR':'/register', en:'/en/register', es:'/es/registro' },
-}
-const copy: Record<Locale, { homeTitle:string; homeDescription:string; privacyTitle:string; privacyDescription:string; loginTitle:string; registerTitle:string }> = {
-  'pt-BR': {homeTitle:'AnimeWeek — calendário semanal de animes',homeDescription:'Veja as estreias da temporada, organize a semana, marque cada episódio e guarde os animes terminados no seu museu.',privacyTitle:'Privacidade — AnimeWeek',privacyDescription:'Saiba como o AnimeWeek trata seus dados pessoais.',loginTitle:'Entrar — AnimeWeek',registerTitle:'Criar conta — AnimeWeek'},
-  en: {homeTitle:'AnimeWeek — your weekly anime calendar',homeDescription:'Explore season premieres, plan your week, track every episode, and save finished anime to your collection.',privacyTitle:'Privacy — AnimeWeek',privacyDescription:'Learn how AnimeWeek handles your personal data.',loginTitle:'Sign in — AnimeWeek',registerTitle:'Create account — AnimeWeek'},
-  es: {homeTitle:'AnimeWeek — calendario semanal de anime',homeDescription:'Descubre los estrenos, organiza tu semana, registra cada episodio y guarda el anime terminado en tu colección.',privacyTitle:'Privacidad — AnimeWeek',privacyDescription:'Conoce cómo AnimeWeek trata tus datos personales.',loginTitle:'Iniciar sesión — AnimeWeek',registerTitle:'Crear cuenta — AnimeWeek'},
-}
 function meta(selector:string, attr:'name'|'property', key:string, value:string) {
   let node = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${selector}"]`)
   if (!node) { node = document.createElement('meta'); node.setAttribute(attr, selector); document.head.append(node) }

@@ -14,10 +14,10 @@ const copy = landingCopy.tour
 const achievements = ['first-season', '100-episodes', 'museum-10', 'night-owl', 'social-5', 'streak-7']
 const seasons = landingCopy.footer.seasons
 const seasonOptions = [
-  { id: 'spring', label: seasons.SPRING, tint: '#80eac6' },
-  { id: 'summer', label: seasons.SUMMER, tint: '#ffd57d' },
-  { id: 'fall', label: seasons.FALL, tint: '#ffb691' },
-  { id: 'winter', label: seasons.WINTER, tint: '#9accff' },
+  { id: 'spring', get label() { return seasons.SPRING }, tint: '#80eac6' },
+  { id: 'summer', get label() { return seasons.SUMMER }, tint: '#ffd57d' },
+  { id: 'fall', get label() { return seasons.FALL }, tint: '#ffb691' },
+  { id: 'winter', get label() { return seasons.WINTER }, tint: '#9accff' },
 ] as const
 const themeStore = useThemeStore()
 const startingSeason = seasonOptions.find(({ id }) => id === themeStore.season.toLowerCase())
@@ -27,9 +27,9 @@ const seenThemes = useNearViewport(themes, '120px 0px', true)
 const seasonScene = computed(() => seenThemes.value ? landingArt(`seasons/${chosen.value.id}`) : undefined)
 const calendarStatus = ref(0)
 const avatarImages = Array.from({ length: 8 }, (_, index) => landingArt(`avatars/avatar-0${index + 1}`))
-const example = copy.socialExamples.map((text, index) => ({
+const example = computed(() => copy.socialExamples.map((text, index) => ({
   type: copy.socialTypes[index], text, avatar: [1, 4, 7][index] ?? 0,
-}))
+})))
 const tab = ref<'example' | 'empty'>('example')
 </script>
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { landingCopy } from '../copy'
 import { artSize, landingArt, sticker, stickerName, weekdays } from '../media'
 import Marquee from './ui/Marquee.vue'
 import ScrollBasedVelocity from './ui/ScrollBasedVelocity.vue'
 const paused = ref(false)
-const text = weekdays.map(day => day.id === 'extra' ? landingCopy.week.marqueeExtra : day.short).join(' · ')
+const text = computed(() => weekdays.map(day => day.id === 'extra' ? landingCopy.week.marqueeExtra : day.short).join(' · '))
 const decorations = [5, 11, 17, 19]
 </script>
 
