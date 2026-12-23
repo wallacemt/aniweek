@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { updateAnimeSchema, EntryStatus, type UpdateAnimeInput, type UpdateEntryInput, type Weekday } from '@aniweek/shared'
 import { X } from 'lucide-vue-next'
 import AwSelect from '../../../components/AwSelect.vue'
@@ -7,14 +8,14 @@ import { HttpError } from '../../../lib/http'
 import { useToastStore } from '../../../stores/toast'
 import { calendarApi, type CalendarEntryResponse } from '../api'
 import { useCalendarStore } from '../store'
-import { STATUS_META } from './entry-status-meta'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../weekday-meta'
+import { WEEKDAY_ORDER, weekdayShort } from '../weekday-meta'
 
 const props = defineProps<{ entry: CalendarEntryResponse; weekday: Weekday }>()
 const emit = defineEmits<{ close: [] }>()
 
 const calendar = useCalendarStore()
 const toast = useToastStore()
+const { t, locale } = useI18n()
 
 // Espelho do anime (M6, fora do blueprint) — todos os campos do form
 // partem do que já está no board (nenhuma chamada extra pra popular o
@@ -35,8 +36,8 @@ const status = ref(props.entry.status)
 
 const saving = ref(false)
 
-const weekdayOptions = WEEKDAY_ORDER.map((key) => ({ value: key, label: WEEKDAY_META[key].short }))
-const statusOptions = Object.values(EntryStatus).map((s) => ({ value: s, label: STATUS_META[s].label }))
+const weekdayOptions = computed(() => WEEKDAY_ORDER.map((key) => ({ value: key, label: key === 'BACKLOG' ? t('calendar.backlog') : weekdayShort(key, locale.value) })))
+const statusOptions = computed(() => Object.values(EntryStatus).map((s) => ({ value: s, label: t(`calendar.status${s[0]}${s.slice(1).toLowerCase()}`) })))
 
 function toNullableInt(text: string): number | null {
   const trimmed = text.trim()
@@ -75,7 +76,7 @@ async function save() {
     if (Object.keys(animePatch).length > 0) {
       const parsed = updateAnimeSchema.safeParse(animePatch)
       if (!parsed.success) {
-        toast.push('Confira os dados do anime e informe uma data válida.')
+        toast.push(t('calendar.invalidRelease'))
         return
       }
       await calendarApi.updateAnime(props.entry.anime.id, parsed.data)
@@ -86,7 +87,7 @@ async function save() {
     }
     emit('close')
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao salvar edição')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorSave'))
   } finally {
     saving.value = false
   }
@@ -100,48 +101,48 @@ async function save() {
       style="background: #0a0b12; border-color: rgba(255, 255, 255, 0.1)"
     >
       <div class="flex flex-shrink-0 items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
-        <div class="font-display text-[15px] font-bold text-(--ink-text)">Editar anime</div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <div class="font-display text-[15px] font-bold text-(--ink-text)">{{ $t('calendar.edit') }}</div>
+        <button v-tooltip="$t('calendar.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
 
       <form class="flex-1 space-y-4 overflow-y-auto p-4" @submit.prevent="save">
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Título</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('discover.animeDetail.info') }}</span>
           <input v-model="title" type="text" class="aw-input" />
         </label>
 
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-muted)">Data de lançamento (opcional)</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-muted)">{{ $t('calendar.releaseDate') }}</span>
           <input v-model="releaseDate" type="date" class="aw-input" aria-describedby="release-date-hint" />
-          <span id="release-date-hint" class="mt-1 block text-xs text-(--ink-text-muted)">Estreia do anime. Deixe em branco para remover a data do card.</span>
+          <span id="release-date-hint" class="mt-1 block text-xs text-(--ink-text-muted)">{{ $t('calendar.premiereHint') }}</span>
         </label>
 
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Sinopse</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.synopsis') }}</span>
           <textarea v-model="synopsis" rows="3" class="aw-input resize-none" />
         </label>
 
         <div class="grid grid-cols-2 gap-3">
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Imagem (URL)</span>
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.imageUrl') }}</span>
             <input v-model="imageUrl" type="text" class="aw-input" />
           </label>
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">MyAnimeList (URL)</span>
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.malUrl') }}</span>
             <input v-model="malUrl" type="text" class="aw-input" />
           </label>
         </div>
 
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Gêneros (separados por vírgula)</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.genres') }}</span>
           <input v-model="genresText" type="text" class="aw-input" />
         </label>
 
         <label class="block">
           <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">
-            Link de acesso <span class="text-(--ink-text-faint)">(onde você assiste — opcional)</span>
+            {{ $t('calendar.linkAccess') }} <span class="text-(--ink-text-faint)">({{ $t('calendar.whereToWatch') }})</span>
           </span>
           <input v-model="linkAccess" type="text" placeholder="https://..." class="aw-input" />
         </label>
@@ -150,24 +151,24 @@ async function save() {
 
         <div class="grid grid-cols-2 gap-3">
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Dia da semana</span>
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.weekday') }}</span>
             <AwSelect v-model="weekdaySel" :options="weekdayOptions" />
           </label>
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Status</span>
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.status') }}</span>
             <AwSelect v-model="status" :options="statusOptions" />
           </label>
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Episódio atual</span>
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.currentEpisode') }}</span>
             <input v-model.number="currentEpisode" type="number" min="0" class="aw-input" />
           </label>
           <label class="block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Total de episódios</span>
-            <input v-model="totalEpisodesText" type="number" min="1" placeholder="Em exibição" class="aw-input" />
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.totalEpisodes') }}</span>
+            <input v-model="totalEpisodesText" type="number" min="1" :placeholder="$t('calendar.airing')" class="aw-input" />
           </label>
           <label class="col-span-2 block">
-            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Episódios conhecidos (Anime)</span>
-            <input v-model="episodesText" type="number" min="1" placeholder="Ex.: 24" class="aw-input" />
+            <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.knownEpisodes') }}</span>
+            <input v-model="episodesText" type="number" min="1" :placeholder="$t('calendar.episodesExample')" class="aw-input" />
           </label>
         </div>
       </form>
@@ -178,7 +179,7 @@ async function save() {
           class="rounded-lg px-4 py-2 text-[13px] font-semibold text-(--ink-text-muted) hover:text-(--ink-text)"
           @click="emit('close')"
         >
-          Cancelar
+          {{ $t('calendar.cancel') }}
         </button>
         <button
           type="button"
@@ -187,7 +188,7 @@ async function save() {
           style="background: linear-gradient(135deg, #8b5cf6, #4f8ef7)"
           @click="save"
         >
-          {{ saving ? 'Salvando...' : 'Salvar' }}
+          {{ saving ? $t('calendar.saving') : $t('calendar.save') }}
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { CreateWatchedAnimeInput, UpdateWatchedAnimeInput } from '@aniweek/shared'
 import { HttpError } from '../../lib/http'
 import { useToastStore } from '../../stores/toast'
+import { i18n } from '../../i18n'
 import { museumApi, type MuseumStatsDto, type WatchedAnimeDto } from './api'
 
 // Estado da vitrine (RF-09) + das métricas (RF-10) — telas separadas
@@ -44,10 +45,10 @@ export const useMuseumStore = defineStore('museum', {
       try {
         const created = await museumApi.create(input)
         await this.fetchTrophies()
-        toast.push('Adicionado ao museu', 'success')
+        toast.push(i18n.global.t('museum.addedSuccess'), 'success')
         return created
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao adicionar ao museu')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('museum.addError'))
         return null
       } finally {
         this.saving = false
@@ -62,7 +63,7 @@ export const useMuseumStore = defineStore('museum', {
         await this.fetchTrophies()
         return true
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao editar registro')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('museum.editError'))
         return false
       } finally {
         this.saving = false
@@ -75,7 +76,7 @@ export const useMuseumStore = defineStore('museum', {
         await museumApi.remove(id)
         await this.fetchTrophies()
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao remover do museu')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('museum.removeError'))
       }
     },
 
@@ -86,7 +87,7 @@ export const useMuseumStore = defineStore('museum', {
         await museumApi.setFeatured(watchedAnimeId)
         await this.fetchTrophies()
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao fixar destaque')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('museum.featureError'))
       }
     },
   },

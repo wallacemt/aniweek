@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import ReleaseDate from '../../../components/ReleaseDate.vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { formatNumber } from '../../../lib/format'
 import { useRoute, useRouter } from 'vue-router'
 import { Heart, MessageCircle } from 'lucide-vue-next'
 import type { CalendarEntryResponse } from '../../calendar/api'
+import type { EntryStatus } from '@aniweek/shared'
 import { STATUS_META } from '../../calendar/components/entry-status-meta'
 import { HttpError } from '../../../lib/http'
 import { useToastStore } from '../../../stores/toast'
@@ -19,6 +22,7 @@ const props = defineProps<{
 }>()
 
 const toast = useToastStore()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -49,7 +53,7 @@ async function toggleReaction() {
     reacted.value = nowReacted
     reactionCount.value += nowReacted ? 1 : -1
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao reagir')
+    toast.push(err instanceof HttpError ? err.message : t('social.reactionError'))
   } finally {
     reacting.value = false
   }
@@ -71,10 +75,17 @@ const pct = computed(() => {
 })
 const epLabel = computed(() =>
   ongoing.value
-    ? `Ep. ${props.entry.currentEpisode} · em exibição`
-    : `Ep. ${props.entry.currentEpisode}/${props.entry.totalEpisodes}`,
+    ? t('social.episodeOngoing', { n: formatNumber(props.entry.currentEpisode) })
+    : t('social.episodeCount', { current: formatNumber(props.entry.currentEpisode), total: formatNumber(props.entry.totalEpisodes ?? 0) }),
 )
 const meta = computed(() => STATUS_META[props.entry.status])
+const statusKey: Record<EntryStatus, string> = {
+  WATCHING: 'calendar.statusWatching',
+  PLANNED: 'calendar.statusPlanned',
+  PAUSED: 'calendar.statusPaused',
+  COMPLETED: 'calendar.statusCompleted',
+  DROPPED: 'calendar.statusDropped',
+}
 </script>
 
 <template>
@@ -95,25 +106,25 @@ const meta = computed(() => STATUS_META[props.entry.status])
       </div>
       <div class="inline-flex rounded-full px-2 py-0.75 text-[9.5px] font-semibold"
         :style="{ background: meta.bg, border: `1px solid ${meta.border}`, color: meta.color }">
-        {{ meta.label }}
+        {{ $t(statusKey[entry.status]) }}
       </div>
 
       <!-- -m-1.5 p-1.5: alvo de toque de ~30px sem alterar o tamanho visual
            do ícone/texto — o card é minúsculo de propósito (grid denso), mas
            o dedo não precisa ser tão preciso quanto o cursor. -->
       <div class="mt-2 flex items-center gap-1 border-t border-white/6 pt-2" :class="!canInteract && 'opacity-50'">
-        <button type="button" v-tooltip="canInteract ? 'Reagir' : 'Entre para reagir'" :disabled="reacting"
+        <button type="button" v-tooltip="canInteract ? $t('social.react') : $t('social.signInToReact')" :disabled="reacting"
           class="-m-1.5 flex items-center gap-1 p-1.5 text-[10.5px] font-semibold transition-colors disabled:opacity-60"
           :class="reacted ? 'text-red-400' : 'text-(--ink-text-faint) hover:text-red-400'"
           @click="toggleReaction">
           <Heart :size="13" :fill="reacted ? 'currentColor' : 'none'" :class="reacted && 'scale-110'" class="transition-transform" />
-          {{ reactionCount }}
+          {{ formatNumber(reactionCount) }}
         </button>
-        <button type="button" v-tooltip="canInteract ? 'Comentários' : 'Entre para comentar'"
+        <button type="button" v-tooltip="canInteract ? $t('social.comments') : $t('social.signInToComment')"
           class="-m-1.5 flex items-center gap-1 p-1.5 text-[10.5px] font-semibold text-(--ink-text-faint) transition-colors hover:text-(--brand-secondary)"
           @click="openComments">
           <MessageCircle :size="13" />
-          {{ commentCount }}
+          {{ formatNumber(commentCount) }}
         </button>
       </div>
     </div>

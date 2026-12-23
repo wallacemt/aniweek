@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import type { FollowUserDto } from '../api'
 
@@ -12,6 +13,7 @@ const props = defineProps<{
   allowUnfollow?: boolean
 }>()
 const emit = defineEmits<{ close: []; unfollow: [username: string] }>()
+const { t } = useI18n()
 
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#8B5CF6,#4F8EF7)',
@@ -33,14 +35,14 @@ function avatarColor(seed: string): string {
       style="background: #0a0b12; border-color: rgba(255, 255, 255, 0.1)">
       <div class="flex items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
         <div class="font-display text-[15px] font-bold text-(--ink-text)">{{ title }}</div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <button v-tooltip="t('social.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-3">
         <p v-if="!loading && users.length === 0" class="py-10 text-center text-[12.5px] text-(--ink-text-faint)">
-          Ninguém por aqui ainda.
+          {{ $t('social.noPeople') }}
         </p>
 
         <RouterLink v-for="user in props.users" :key="user.id" :to="{ name: 'user-profile', params: { username: user.username } }"
@@ -57,7 +59,7 @@ function avatarColor(seed: string): string {
           <button v-if="allowUnfollow" type="button"
             class="flex-shrink-0 rounded-[8px] border border-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-(--ink-text-muted) hover:border-red-400/40 hover:text-red-400"
             @click.prevent.stop="emit('unfollow', user.username)">
-            Deixar de seguir
+            {{ $t('social.unfollow') }}
           </button>
         </RouterLink>
       </div>

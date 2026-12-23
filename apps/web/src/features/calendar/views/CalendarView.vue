@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Weekday } from '@aniweek/shared'
 import { VueDraggable, type DraggableEvent } from 'vue-draggable-plus'
 import { History, Plus, RotateCcw } from 'lucide-vue-next'
@@ -17,10 +18,11 @@ import NewSeasonModal from '../components/NewSeasonModal.vue'
 import SwitchSeasonModal from '../components/SwitchSeasonModal.vue'
 import type { CalendarEntryResponse } from '../api'
 import { useCalendarStore } from '../store'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../weekday-meta'
+import { WEEKDAY_META, WEEKDAY_ORDER, weekdayDateIndex, weekdayShort } from '../weekday-meta'
 import { router } from '../../../router/index.ts'
 
 const calendar = useCalendarStore()
+const { t, locale } = useI18n()
 // Só recarrega se ainda não tem board em memória — sem esse guard, sair da
 // tela (SPA, sem reload) e voltar chamava load() de novo e derrubava uma
 // temporada trocada manualmente pela "atual por data" de sempre.
@@ -34,7 +36,7 @@ onMounted(() => {
 // usado no backend, aqui é 1 função pequena).
 const DAY_DEFS = WEEKDAY_ORDER.map((key) => ({ key, ...WEEKDAY_META[key] }))
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
+const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { day: '2-digit', month: 'short' }))
 
 function currentWeekMonday(): Date {
   const now = new Date()
@@ -45,14 +47,14 @@ function currentWeekMonday(): Date {
   return monday
 }
 
-const weekDates = (() => {
+const weekDates = computed(() => {
   const monday = currentWeekMonday()
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday)
     d.setDate(monday.getDate() + i)
-    return dateFormatter.format(d)
+    return dateFormatter.value.format(d)
   })
-})()
+})
 
 // Accordion (atualização de design): só um dia fica expandido por vez, os
 // outros colapsam numa faixa estreita — abre em "hoje" por padrão pra não
@@ -65,9 +67,10 @@ const expandedDay = ref<Weekday>(todayKey())
 
 const days = computed(() =>
 
-  DAY_DEFS.map((d, i) => ({
+  DAY_DEFS.map((d) => ({
     ...d,
-    date: d.isExtra ? 'Backlog' : weekDates[i],
+    date: d.isExtra ? t('calendar.backlog') : weekDates.value[weekdayDateIndex(d.key)],
+    short: d.isExtra ? t('calendar.backlog') : weekdayShort(d.key, locale.value),
     entries: calendar.board?.entries[d.key] ?? [],
     isExpanded: d.key === expandedDay.value,
   })),
@@ -128,7 +131,7 @@ function onDragEnd(evt: DraggableEvent) {
 </script>
 
 <template>
-  <AppShell title="Calendário Semanal" :subtitle="`${totalEntries} animes na semana`">
+  <AppShell :title="$t('calendar.title')" :subtitle="$t('calendar.subtitle', { n: totalEntries })">
     <div class="flex h-full flex-col">
       <WelcomeCard />
       <CalendarBoardSkeleton v-if="calendar.loading" />
@@ -141,28 +144,28 @@ function onDragEnd(evt: DraggableEvent) {
              segurança se ainda assim não couber. -->
         <div v-if="calendar.board"
           class="glass glass-strong border-none flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5 rounded-none   px-3 py-2.5 sm:gap-2.5 sm:px-6 sm:py-3">
-          <button type="button" v-tooltip="'Trocar temporada'"
+          <button type="button" v-tooltip="$t('calendar.switchSeason')"
             class="glass flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[12.5px] text-(--ink-text) sm:px-3.5"
             @click="switchSeasonOpen = true">
             {{ seasonMeta[calendar.board.season].emoji }}
-            <span class="hidden sm:inline">{{ seasonMeta[calendar.board.season].label }} · {{ calendar.board.year
+            <span class="hidden sm:inline">{{ $t(`calendar.season${calendar.board.season}`) }} · {{ calendar.board.year
             }}</span>
             <span class="text-(--ink-text-faint)">▾</span>
           </button>
-          <button type="button" v-tooltip="'Trazer anime específico de outra temporada'"
+          <button type="button" v-tooltip="$t('calendar.bringAnime')"
             class="glass flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[12.5px] text-(--ink-text) sm:px-3.5"
             @click="bringForwardOpen = true">
-            <History :size="13" /> <span class="hidden sm:inline">Buscar em outra temporada</span>
+            <History :size="13" /> <span class="hidden sm:inline">{{ $t('calendar.bringAnime') }}</span>
           </button>
-          <button type="button" v-tooltip="'Importar da temporada anterior'"
+          <button type="button" v-tooltip="$t('calendar.importPrevious')"
             class="glass flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[12.5px]"
             style="border-color: rgba(139, 92, 246, 0.35); color: #c4b5fd" @click="calendar.importPreviousBulk()">
-            <RotateCcw :size="13" /> <span class="hidden sm:inline">Importar da temporada anterior</span>
+            <RotateCcw :size="13" /> <span class="hidden sm:inline">{{ $t('calendar.importPrevious') }}</span>
           </button>
-          <button type="button" v-tooltip="'Nova temporada'"
+          <button type="button" v-tooltip="$t('calendar.newSeason')"
             class="glass flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[12.5px] text-(--ink-text) sm:px-3.5"
             @click="newSeasonOpen = true">
-            <Plus :size="13" /> <span class="hidden sm:inline">Nova temporada</span>
+            <Plus :size="13" /> <span class="hidden sm:inline">{{ $t('calendar.newSeason') }}</span>
           </button>
         </div>
 
@@ -208,7 +211,7 @@ function onDragEnd(evt: DraggableEvent) {
                 class="h-9.5 flex-shrink-0 rounded-[10px] border border-dashed text-[11px] text-(--ink-text-faint) transition-opacity hover:border-(--brand-secondary)/40 hover:text-(--brand-secondary)"
                 style="border-color: rgba(255, 255, 255, 0.15)"
                 @click="openAddModal(day.key, `${day.short}${day.isExtra ? '' : ` · ${day.date}`}`)">
-                + Adicionar
+                + {{ $t('calendar.add') }}
               </button>
             </div>
 

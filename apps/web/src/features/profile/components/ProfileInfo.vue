@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { updateProfileSchema } from '@aniweek/shared'
 import { Pencil } from 'lucide-vue-next'
 import { HttpError } from '../../../lib/http'
@@ -11,6 +12,7 @@ const props = defineProps<{ profile: Profile }>()
 
 const store = useProfileStore()
 const toast = useToastStore()
+const { t } = useI18n()
 const editing = ref(false)
 const username = ref(props.profile.username)
 const bio = ref(props.profile.bio ?? '')
@@ -30,7 +32,7 @@ async function toggleStatsPublic() {
   try {
     await store.update({ statsPublic: !props.profile.statsPublic })
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Não foi possível salvar.')
+    toast.push(err instanceof HttpError ? err.message : t('profile.saveError'))
   } finally {
     savingPrivacy.value = false
   }
@@ -41,7 +43,7 @@ async function toggleRecentWatchesPublic() {
   try {
     await store.update({ recentWatchesPublic: !props.profile.recentWatchesPublic })
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Não foi possível salvar.')
+    toast.push(err instanceof HttpError ? err.message : t('profile.saveError'))
   } finally {
     savingHistoryPrivacy.value = false
   }
@@ -62,7 +64,7 @@ async function save() {
     bio: bio.value !== (props.profile.bio ?? '') ? bio.value : undefined,
   })
   if (!parsed.success) {
-    error.value = parsed.error.issues[0]?.message ?? 'Dados inválidos'
+    error.value = parsed.error.issues[0]?.message ?? t('profile.invalidData')
     return
   }
 
@@ -72,7 +74,7 @@ async function save() {
     await store.update(parsed.data)
     editing.value = false
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Não foi possível salvar.')
+    toast.push(err instanceof HttpError ? err.message : t('profile.saveError'))
   } finally {
     saving.value = false
   }
@@ -82,38 +84,38 @@ async function save() {
 <template>
   <div class="rounded-[18px] glass border border-white/8 bg-white/3.5 px-7 py-6.5">
     <div class="mb-4.5 flex items-center justify-between">
-      <div class="font-display text-[15.5px] font-bold text-white">Informações</div>
+      <div class="font-display text-[15.5px] font-bold text-white">{{ $t('profile.info') }}</div>
       <button
         v-if="!editing"
         type="button"
         class="flex items-center glass gap-1.5 rounded-[9px] border border-white/12 px-3.5 py-1.75 text-[12.5px] text-(--ink-text-muted) hover:bg-white/5 hover:text-white"
         @click="startEdit"
       >
-        <Pencil :size="13" /> Editar
+        <Pencil :size="13" /> {{ $t('profile.edit') }}
       </button>
     </div>
 
     <div v-if="!editing">
       <div class="mb-4.5 grid grid-cols-2 gap-5">
         <div>
-          <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">Nome de usuário</div>
+          <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">{{ $t('profile.username') }}</div>
           <div class="text-[14.5px] font-semibold text-(--ink-text)">{{ profile.username }}</div>
         </div>
         <div>
-          <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">E-mail</div>
+          <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">{{ $t('profile.email') }}</div>
           <div class="text-[14.5px] font-semibold text-(--ink-text)">{{ profile.email }}</div>
         </div>
       </div>
-      <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">Bio</div>
+      <div class="mb-1 text-[11.5px] text-(--ink-text-faint)">{{ $t('profile.bio') }}</div>
       <div class="text-[13.5px] leading-[1.6] text-(--ink-text-muted)">
-        {{ profile.bio || 'Nenhuma bio ainda.' }}
+        {{ profile.bio || $t('profile.noBio') }}
       </div>
     </div>
 
     <div v-else>
       <div class="mb-4 grid grid-cols-2 gap-4">
         <div>
-          <label for="profile-username" class="mb-1.5 block text-xs text-(--ink-text-muted)">Nome de usuário</label>
+          <label for="profile-username" class="mb-1.5 block text-xs text-(--ink-text-muted)">{{ $t('profile.username') }}</label>
           <input
             id="profile-username"
             v-model="username"
@@ -122,7 +124,7 @@ async function save() {
           />
         </div>
         <div>
-          <label for="profile-email" class="mb-1.5 block text-xs text-(--ink-text-muted)">E-mail</label>
+          <label for="profile-email" class="mb-1.5 block text-xs text-(--ink-text-muted)">{{ $t('profile.email') }}</label>
           <input
             id="profile-email"
             :value="profile.email"
@@ -132,7 +134,7 @@ async function save() {
           />
         </div>
       </div>
-      <label for="profile-bio" class="mb-1.5 block text-xs text-(--ink-text-muted)">Bio</label>
+      <label for="profile-bio" class="mb-1.5 block text-xs text-(--ink-text-muted)">{{ $t('profile.bio') }}</label>
       <textarea
         id="profile-bio"
         v-model="bio"
@@ -147,7 +149,7 @@ async function save() {
           class="h-10.5 rounded-[10px] border border-white/10 px-5 text-[13.5px] text-(--ink-text-muted) disabled:opacity-60"
           @click="editing = false"
         >
-          Cancelar
+          {{ $t('profile.cancel') }}
         </button>
         <button
           type="button"
@@ -156,16 +158,16 @@ async function save() {
           style="background: linear-gradient(135deg, #8b5cf6, #4f8ef7)"
           @click="save"
         >
-          {{ saving ? 'Salvando...' : 'Salvar alterações' }}
+          {{ saving ? $t('profile.saving') : $t('profile.saveChanges') }}
         </button>
       </div>
     </div>
 
     <div class="mt-5 flex items-center justify-between border-t border-white/6 pt-4.5">
       <div class="pr-4">
-        <div class="text-[13px] font-semibold text-(--ink-text)">Estatísticas públicas</div>
+        <div class="text-[13px] font-semibold text-(--ink-text)">{{ $t('profile.publicStats') }}</div>
         <div class="text-[11.5px] text-(--ink-text-faint)">
-          Exibir suas métricas (RF-10) pra quem visitar seu perfil público. Você sempre vê as suas.
+          {{ $t('profile.publicStatsHelp') }}
         </div>
       </div>
       <button type="button" :disabled="savingPrivacy"
@@ -179,12 +181,12 @@ async function save() {
 
     <div class="mt-5 flex items-center justify-between border-t border-white/6 pt-4.5">
       <div class="pr-4">
-        <div class="text-[13px] font-semibold text-(--ink-text)">Histórico recente público</div>
+        <div class="text-[13px] font-semibold text-(--ink-text)">{{ $t('profile.publicHistory') }}</div>
         <div class="text-[11.5px] text-(--ink-text-faint)">
-          Mostrar até 12 animes assistidos recentemente no seu perfil. Outras pessoas poderão ver esse histórico.
+          {{ $t('profile.publicHistoryHelp') }}
         </div>
       </div>
-      <button type="button" role="switch" :aria-checked="profile.recentWatchesPublic" aria-label="Histórico recente público" :disabled="savingHistoryPrivacy"
+      <button type="button" role="switch" :aria-checked="profile.recentWatchesPublic" :aria-label="$t('profile.publicHistory')" :disabled="savingHistoryPrivacy"
         class="h-6 w-10.5 flex-shrink-0 rounded-full p-0.5 transition-colors disabled:opacity-60"
         :style="{ background: profile.recentWatchesPublic ? 'linear-gradient(135deg,#8B5CF6,#4F8EF7)' : 'rgba(255,255,255,0.1)' }"
         @click="toggleRecentWatchesPublic">

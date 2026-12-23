@@ -15,22 +15,22 @@ const emit = defineEmits<{ edit: []; remove: []; close: []; view_details: []; co
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-(--color-primary) hover:bg-(--color-primary-hover)/15"
         @click="emit('view_details')">
-        <Eye :size="14" /> Ver detalhes
+        <Eye :size="14" /> {{ $t('calendar.viewDetails') }}
       </button>
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-(--ink-text) hover:bg-white/5"
         @click="emit('edit')">
-        <Pencil :size="14" /> Editar
+        <Pencil :size="14" /> {{ $t('calendar.edit') }}
       </button>
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-(--ink-text) hover:bg-white/5"
         @click="emit('complete')">
-        <Trophy :size="14" /> Marcar como assistido
+        <Trophy :size="14" /> {{ $t('calendar.watched') }}
       </button>
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-red-400 hover:bg-red-500/10"
         @click="emit('remove')">
-        <Trash2 :size="14" /> Remover
+        <Trash2 :size="14" /> {{ $t('calendar.removeEntry') }}
       </button>
 
     </div>

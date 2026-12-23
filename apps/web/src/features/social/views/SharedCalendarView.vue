@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { Season, type Weekday } from '@aniweek/shared'
 import { HttpError } from '../../../lib/http'
 import { useAuthStore } from '../../../stores/auth'
+import { formatNumber } from '../../../lib/format'
 import { useThemeStore } from '../../../stores/theme'
 import { router } from '../../../router'
 import { seasonMeta } from '../../../lib/season-meta'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../../calendar/weekday-meta'
+import { WEEKDAY_META, WEEKDAY_ORDER, weekdayDateIndex, weekdayShort } from '../../calendar/weekday-meta'
 import SharedEntryCard from '../components/SharedEntryCard.vue'
 import { sharingApi, socialApi, type PublicCalendarBoard } from '../api'
 
 const route = useRoute()
 const auth = useAuthStore()
+const { t, locale } = useI18n()
 const theme = useThemeStore()
 
 const board = ref<PublicCalendarBoard | null>(null)
@@ -49,7 +52,7 @@ function avatarColor(seed: string): string {
 // só clica pra expandir o dia, igual ao app.
 const DAY_DEFS = WEEKDAY_ORDER.map((key) => ({ key, ...WEEKDAY_META[key] }))
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' })
+const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { day: '2-digit', month: 'short' }))
 function currentWeekMonday(): Date {
   const now = new Date()
   const day = now.getDay() // 0=dom..6=sáb
@@ -58,14 +61,14 @@ function currentWeekMonday(): Date {
   monday.setDate(now.getDate() + mondayOffset)
   return monday
 }
-const weekDates = (() => {
+const weekDates = computed(() => {
   const monday = currentWeekMonday()
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday)
     d.setDate(monday.getDate() + i)
-    return dateFormatter.format(d)
+    return dateFormatter.value.format(d)
   })
-})()
+})
 
 function todayKey(): Weekday {
   const day = new Date().getDay() // 0=dom..6=sáb — mesmo índice de WEEKDAY_ORDER (começa em SUN)
@@ -74,9 +77,10 @@ function todayKey(): Weekday {
 const expandedDay = ref<Weekday>(todayKey())
 
 const days = computed(() =>
-  DAY_DEFS.map((d, i) => ({
+  DAY_DEFS.map((d) => ({
     ...d,
-    date: d.isExtra ? 'Backlog' : weekDates[i],
+    date: d.isExtra ? t('calendar.backlog') : weekDates.value[weekdayDateIndex(d.key)],
+    short: d.isExtra ? t('calendar.backlog') : weekdayShort(d.key, locale.value),
     entries: board.value?.entries[d.key] ?? [],
     isExpanded: d.key === expandedDay.value,
   })),
@@ -90,7 +94,7 @@ onMounted(async () => {
     state.value = 'ready'
     previousSeason = theme.season
     theme.setSeason(board.value.season)
-    document.title = `Calendário de @${board.value.owner.username} · AnimeWeek`
+    document.title = t('social.calendarTitle', { username: board.value.owner.username })
   } catch (err) {
     if (!(err instanceof HttpError)) throw err
     state.value = 'invalid'
@@ -132,12 +136,12 @@ onUnmounted(() => {
        completo (foi exatamente o bug anterior desta tela). -->
   <div class="flex h-screen flex-col text-(--ink-text)">
     <div v-if="state === 'loading'" class="flex flex-1 items-center justify-center text-[13px] text-(--ink-text-faint)">
-      Carregando calendário...
+      {{ $t('social.sharedLoading') }}
     </div>
 
     <div v-else-if="state === 'invalid'" class="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-      <div class="font-display text-[18px] font-bold text-white">Link inválido ou desativado</div>
-      <p class="text-[13px] text-(--ink-text-faint)">Redirecionando você em instantes...</p>
+      <div class="font-display text-[18px] font-bold text-white">{{ $t('social.invalidLink') }}</div>
+      <p class="text-[13px] text-(--ink-text-faint)">{{ $t('social.redirecting') }}</p>
     </div>
 
     <template v-else-if="board">
@@ -151,18 +155,18 @@ onUnmounted(() => {
             {{ board.owner.username[0]?.toUpperCase() }}
           </div>
           <div class="min-w-0">
-            <div class="font-mono text-[10px] tracking-wide text-(--brand-secondary)">CALENDÁRIO COMPARTILHADO · SOMENTE VISUALIZAÇÃO</div>
+            <div class="font-mono text-[10px] tracking-wide text-(--brand-secondary)">{{ $t('social.sharedLabel') }}</div>
             <div class="font-display truncate text-[16px] font-extrabold text-white">
               @{{ board.owner.username }}
             </div>
             <div class="text-[11.5px] text-(--ink-text-faint)">
-              {{ seasonMeta[board.season].emoji }} {{ seasonMeta[board.season].label }} {{ board.year }} · {{ totalEntries }} animes
+              {{ seasonMeta[board.season].emoji }} {{ $t(`calendar.season${board.season}`) }} {{ board.year }} · {{ $t('social.calendarEntries', formatNumber(totalEntries)) }}
             </div>
           </div>
         </div>
         <RouterLink :to="{ name: auth.isAuthenticated ? 'home' : 'login' }"
           class="glass flex-shrink-0 rounded-[10px] px-4 py-2.5 text-[12.5px] font-semibold text-(--ink-text-muted) hover:text-white">
-          {{ auth.isAuthenticated ? 'Ir pro meu calendário' : 'Entrar no AnimeWeek' }}
+          {{ auth.isAuthenticated ? $t('social.myCalendar') : $t('social.signIn') }}
         </RouterLink>
       </div>
 
@@ -185,14 +189,14 @@ onUnmounted(() => {
               </div>
               <div class="flex h-5 w-5 items-center justify-center rounded-md text-[10.5px] font-bold text-(--ink-text-muted)"
                 style="background: rgba(255, 255, 255, 0.06)">
-                {{ day.entries.length }}
+                {{ formatNumber(day.entries.length) }}
               </div>
             </div>
 
             <div class="grid flex-1 grid-cols-1 content-start gap-2.5 pb-1 sm:grid-cols-2 lg:grid-cols-4">
               <SharedEntryCard v-for="entry in day.entries" :key="entry.id" :entry="entry"
                 :can-interact="auth.isAuthenticated" :reacted-by-me="myReactedIds.has(entry.id)" />
-              <p v-if="day.entries.length === 0" class="col-span-full pt-2 text-[11px] text-(--ink-text-faint)">Vazio</p>
+              <p v-if="day.entries.length === 0" class="col-span-full pt-2 text-[11px] text-(--ink-text-faint)">{{ $t('social.emptyDay') }}</p>
             </div>
           </div>
 
@@ -200,7 +204,7 @@ onUnmounted(() => {
           <div v-else class="glass flex h-full flex-col items-center gap-3.5 rounded-[14px] py-4 hover:border-(--brand-secondary)/35 hover:bg-(--brand-secondary)/8">
             <div class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-(--ink-text-muted)"
               style="background: rgba(255, 255, 255, 0.06)">
-              {{ day.entries.length }}
+              {{ formatNumber(day.entries.length) }}
             </div>
             <div class="font-mono text-[11.5px] font-bold tracking-wider whitespace-nowrap"
               :style="{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: day.isExtra ? '#FBBF24' : '#B4B8C6' }">

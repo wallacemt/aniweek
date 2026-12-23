@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs'
 
 const locales = ['pt-BR', 'en', 'es'] as const
 const localeRoot = new URL('../src/i18n/locales/', import.meta.url)
+const localizedValues = new Map<string, string>()
 const domains = readdirSync(new URL('pt-BR/', localeRoot))
   .filter((file) => file.endsWith('.ts'))
   .map((file) => file.slice(0, -3))
@@ -26,11 +27,27 @@ async function messagesFor(locale: string): Promise<Map<string, string[]>> {
     const moduleUrl = new URL(`${locale}/${domain}.ts`, localeRoot)
     const module = await import(moduleUrl.href) as { default: unknown }
     for (const [key, placeholders] of flatten(module.default, domain)) messages.set(key, placeholders)
+    const collect = (value: unknown, prefix = domain) => {
+      if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) collect(child, `${prefix}.${key}`)
+      else if (typeof value === 'string') localizedValues.set(`${locale}.${prefix}`, value)
+    }
+    collect(module.default)
   }
   return messages
 }
 
 const reference = await messagesFor('pt-BR')
+const ptText = new Map<string, string>()
+for (const domain of domains) {
+  const module = await import(new URL(`pt-BR/${domain}.ts`, localeRoot).href) as { default: unknown }
+  const walk = (value: unknown, prefix = '') => {
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) walk(child, prefix ? `${prefix}.${key}` : key)
+    } else if (typeof value === 'string') ptText.set(prefix, value)
+  }
+  walk(module.default, domain)
+}
+const identicalAllowlist = new Set(['common.appName', 'profile.connectedProviders.google', 'profile.connectedProviders.github'])
 let failures = 0
 for (const locale of locales.filter((value) => value !== 'pt-BR')) {
   const messages = await messagesFor(locale)
@@ -39,6 +56,12 @@ for (const locale of locales.filter((value) => value !== 'pt-BR')) {
   for (const [key, placeholders] of reference) {
     if (messages.has(key) && placeholders.join('|') !== messages.get(key)?.join('|')) {
       console.error(`${locale}: placeholders divergentes em ${key}`)
+      failures++
+    }
+    const localizedText = localizedValues.get(`${locale}.${key}`)
+    const sourceText = ptText.get(key)
+    if (localizedText && sourceText && localizedText.length > 12 && localizedText === sourceText && !identicalAllowlist.has(key)) {
+      console.error(`${locale}: texto longo idêntico ao pt-BR em ${key}`)
       failures++
     }
   }

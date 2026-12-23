@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Season } from '@aniweek/shared'
 import { X } from 'lucide-vue-next'
 import AwSelect from '../../../components/AwSelect.vue'
@@ -11,8 +12,9 @@ import { useCalendarStore } from '../store'
 const emit = defineEmits<{ close: [] }>()
 const toast = useToastStore()
 const calendar = useCalendarStore()
+const { t } = useI18n()
 
-const seasonOptions = Object.values(Season).map((s) => ({ value: s, label: `${seasonMeta[s].emoji} ${seasonMeta[s].label}` }))
+const seasonOptions = computed(() => Object.values(Season).map((s) => ({ value: s, label: `${seasonMeta[s].emoji} ${t(`calendar.season${s}`)}` })))
 const season = ref<Season>(Season.WINTER)
 const year = ref(new Date().getFullYear())
 const saving = ref(false)
@@ -24,10 +26,10 @@ async function save() {
     // que não é "a atual por data" deixava o usuário sem nenhum jeito de
     // vê-la (load() só busca a estação atual).
     await calendar.createSeason({ season: season.value, year: year.value })
-    toast.push(`${seasonMeta[season.value].label} ${year.value} criada`)
+    toast.push(t('calendar.seasonCreated', { season: t(`calendar.season${season.value}`), year: year.value }))
     emit('close')
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao criar temporada')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorSeasons'))
   } finally {
     saving.value = false
   }
@@ -39,19 +41,19 @@ async function save() {
     <div class="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border"
       style="background: #0a0b12; border-color: rgba(255, 255, 255, 0.1)">
       <div class="flex items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
-        <div class="font-display text-[15px] font-bold text-(--ink-text)">Nova temporada</div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <div class="font-display text-[15px] font-bold text-(--ink-text)">{{ $t('calendar.newSeason') }}</div>
+        <button v-tooltip="$t('calendar.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
 
       <form class="space-y-4 p-4" @submit.prevent="save">
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Estação</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.season') }}</span>
           <AwSelect v-model="season" :options="seasonOptions" />
         </label>
         <label class="block">
-          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">Ano</span>
+          <span class="mb-1 block text-[11.5px] text-(--ink-text-faint)">{{ $t('calendar.year') }}</span>
           <input v-model.number="year" type="number" min="2000" max="2100" class="aw-input" />
         </label>
 
@@ -59,12 +61,12 @@ async function save() {
           <button type="button"
             class="rounded-lg px-4 py-2 text-[13px] font-semibold text-(--ink-text-muted) hover:text-(--ink-text)"
             @click="emit('close')">
-            Cancelar
+            {{ $t('calendar.cancel') }}
           </button>
           <button type="submit" :disabled="saving"
             class="rounded-lg px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-50"
             style="background: linear-gradient(135deg, #8b5cf6, #4f8ef7)">
-            {{ saving ? 'Criando...' : 'Criar' }}
+            {{ saving ? $t('calendar.creating') : $t('calendar.create') }}
           </button>
         </div>
       </form>

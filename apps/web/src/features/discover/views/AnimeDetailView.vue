@@ -7,15 +7,19 @@ import AppShell from '../../../components/AppShell.vue'
 import { useCalendarSlot } from '../../../composables/useCalendarSlot'
 import { useDebounce } from '../../../composables/useDebounce'
 import { HttpError } from '../../../lib/http'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../../calendar/weekday-meta'
+import { WEEKDAY_ORDER } from '../../calendar/weekday-meta'
 import { discoverApi } from '../api'
 import { useDiscoverStore } from '../store'
 import { useThemeStore } from "../../../stores/theme.ts"
 import { Season, Weekday } from '@aniweek/shared'
+import { useI18n } from 'vue-i18n'
+import { activeLanguage, formatDate, formatNumber } from '../../../lib/format'
+import { weekdayShort } from '../../calendar/weekday-meta'
 
 const route = useRoute()
 const router = useRouter()
 const store = useDiscoverStore()
+const { t } = useI18n()
 
 const seasonStore = useThemeStore()
 const anime = ref<AnimeFullDto | null>(null)
@@ -46,7 +50,7 @@ async function load() {
     anime.value = { ...await discoverApi.fullDetail(malId), relations: [] }
     seasonHeroBg.value = herosBg.find(bg => bg.id === seasonStore.season) ?? herosBg[0]
   } catch (err) {
-    error.value = err instanceof HttpError ? err.message : 'Erro ao carregar o anime'
+    error.value = err instanceof HttpError ? err.message : t('discover.animeDetail.loadError')
   } finally {
     loading.value = false
   }
@@ -74,16 +78,27 @@ const railQuery = ref('')
 const debouncedRailQuery = useDebounce(railQuery, 500)
 watch(debouncedRailQuery, (value) => store.search(value))
 
-const COMPACT_FORMATTER = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
+function localizeAired(value: string | null): string {
+  if (!value) return '—'
+  return value.replace(/[A-Z][a-z]{2} \d{1,2}, \d{4}/g, date => formatDate(date, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }))
+}
+
 function formatCompact(value: number | null): string {
-  return value === null ? '—' : COMPACT_FORMATTER.format(value)
+  return value === null ? '—' : formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
+}
+
+function displayType(value: string | null): string {
+  if (!value) return '—'
+  const typeKeys: Record<string, string> = { TV: 'tv', 'TV Short': 'tvShort', Movie: 'movie', Special: 'special', OVA: 'ova', ONA: 'ona', Music: 'music' }
+  const key = typeKeys[value]
+  return key ? t(`discover.animeDetail.types.${key}`) : value
 }
 
 // Jikan retorna `season` em minúsculo ("fall") — combinado com `year` vira
 // "Fall 2023" (rótulo "Temporada" do mockup 3c).
 function seasonLabel(a: AnimeFullDto): string {
   if (!a.season && !a.year) return '—'
-  const season = a.season ? a.season[0].toUpperCase() + a.season.slice(1) : ''
+  const season = a.season ? t(`discover.animeDetail.seasons.${a.season.toLowerCase()}`) : ''
   return [season, a.year].filter(Boolean).join(' ')
 }
 
@@ -91,11 +106,11 @@ const stats = computed(() => {
   if (!anime.value) return []
   const a = anime.value
   return [
-    { label: 'Score', value: a.score?.toFixed(2) ?? '—', accent: '#fbbf24' },
-    { label: 'Ranked', value: a.rank ? `#${a.rank}` : '—' },
-    { label: 'Popularidade', value: a.popularity ? `#${a.popularity}` : '—' },
-    { label: 'Membros', value: formatCompact(a.members) },
-    { label: 'Favoritos', value: formatCompact(a.favorites) },
+    { label: t('discover.animeDetail.score'), value: a.score === null ? '—' : formatNumber(a.score, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), accent: '#fbbf24' },
+    { label: t('discover.animeDetail.ranked'), value: a.rank ? `#${formatNumber(a.rank)}` : '—' },
+    { label: t('discover.animeDetail.popularity'), value: a.popularity ? `#${formatNumber(a.popularity)}` : '—' },
+    { label: t('discover.animeDetail.members'), value: formatCompact(a.members) },
+    { label: t('discover.animeDetail.favorites'), value: formatCompact(a.favorites) },
   ]
 })
 
@@ -103,18 +118,18 @@ const infoRows = computed(() => {
   if (!anime.value) return []
   const a = anime.value
   const rows = [
-    { label: 'Tipo', value: a.type ?? '—' },
-    { label: 'Episódios', value: a.episodes ?? '—' },
-    { label: 'Exibido', value: a.aired ?? '—' },
-    { label: 'Temporada', value: seasonLabel(a) },
-    { label: 'Duração', value: a.duration ?? '—' },
-    { label: 'Classificação', value: a.rating ?? '—' },
-    { label: 'Fonte', value: a.source ?? '—' },
-    { label: 'Estúdio', value: a.studios.join(', ') || '—' },
-    { label: 'Produtoras', value: a.producers.join(', ') || '—' },
-    { label: 'Transmissão', value: a.broadcast ?? '—' },
+    { label: t('discover.animeDetail.type'), value: displayType(a.type) },
+    { label: t('discover.animeDetail.episodes'), value: a.episodes ?? '—' },
+    { label: t('discover.animeDetail.aired'), value: localizeAired(a.aired) },
+    { label: t('discover.animeDetail.season'), value: seasonLabel(a) },
+    { label: t('discover.animeDetail.duration'), value: a.duration ?? '—' },
+    { label: t('discover.animeDetail.rating'), value: a.rating ?? '—' },
+    { label: t('discover.animeDetail.source'), value: a.source ?? '—' },
+    { label: t('discover.animeDetail.studio'), value: a.studios.join(', ') || '—' },
+    { label: t('discover.animeDetail.producers'), value: a.producers.join(', ') || '—' },
+    { label: t('discover.animeDetail.broadcast'), value: a.broadcast ?? '—' },
   ]
-  if (a.licensors.length) rows.push({ label: 'Licenciadoras', value: a.licensors.join(', ') })
+  if (a.licensors.length) rows.push({ label: t('discover.animeDetail.licensors'), value: a.licensors.join(', ') })
   return rows
 })
 
@@ -123,7 +138,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
 </script>
 
 <template>
-  <AppShell title="Detalhe do anime" subtitle="Todas as informações disponíveis via Jikan">
+  <AppShell :title="$t('discover.animeDetail.title')" :subtitle="$t('discover.animeDetail.subtitle')">
     <div v-if="loading" class="mx-auto max-w-6xl p-8">
       <div class="mb-6 h-70 animate-pulse rounded-2xl border border-white/8 bg-white/10" />
       <div class="mb-6 grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -136,11 +151,11 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
     </div>
 
     <div v-else-if="error" class="flex flex-col items-center justify-center gap-4 py-20 text-center">
-      <div class="font-display text-[16.5px] font-bold text-white">Não foi possível carregar</div>
+      <div class="font-display text-[16.5px] font-bold text-white">{{ $t('discover.animeDetail.loadError') }}</div>
       <p class="max-w-85 text-[13px] text-(--ink-text-faint)">{{ error }}</p>
       <button type="button" class="rounded-[10px] border px-5 py-2.5 text-sm text-(--ink-text-muted)"
         style="border-color: rgba(255, 255, 255, 0.12)" @click="router.back()">
-        Voltar
+        {{ $t('discover.animeDetail.back') }}
       </button>
     </div>
 
@@ -148,7 +163,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
       <button type="button" class="mb-5 flex items-center gap-1.5 text-sm text-(--ink-text-muted) hover:text-white"
         @click="router.back()">
         <ArrowLeft :size="15" />
-        Voltar
+        {{ $t('discover.animeDetail.back') }}
       </button>
 
       <!-- Hero: pôster real sobreposto no canto inferior-esquerdo (mockup 3c) —
@@ -173,7 +188,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
             <div v-if="anime.status" class="mb-2">
               <span class="rounded-full border px-2.75 py-1 text-[11px] font-semibold"
                 style="background: rgba(94, 234, 212, 0.12); border-color: rgba(94, 234, 212, 0.3); color: #5eead4">
-                {{ anime.status }}
+                {{ anime.status === 'Currently Airing' ? $t('discover.animeDetail.status.currentlyAiring') : anime.status === 'Finished Airing' ? $t('discover.animeDetail.status.finishedAiring') : anime.status === 'Not yet aired' ? $t('discover.animeDetail.status.notYetAired') : anime.status === 'Cancelled' ? $t('discover.animeDetail.status.cancelled') : anime.status === 'On Hiatus' ? $t('discover.animeDetail.status.hiatus') : anime.status }}
               </span>
             </div>
             <h2 class="font-display text-[28px] leading-tight font-extrabold text-white">{{ anime.title }}</h2>
@@ -186,7 +201,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
             class="flex items-center justify-center gap-2 rounded-xl border py-3 text-sm font-bold text-white"
             style="border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.12)">
             <Play :size="16" />
-            Assistir trailer
+            {{ $t('discover.animeDetail.trailer') }}
           </a>
 
           <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -204,12 +219,12 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
           </div>
 
           <div v-if="anime.synopsis">
-            <div class="mb-2 text-[13px] font-bold text-white">Sinopse</div>
+            <div class="mb-2 text-[13px] font-bold text-white">{{ $t('discover.animeDetail.synopsis') }}</div>
             <p class="text-[13px] leading-relaxed text-(--ink-text-muted)">{{ anime.synopsis }}</p>
           </div>
 
           <div class="glass rounded-xl p-4">
-            <div class="mb-2.5 text-[14px] font-bold text-white">Informações</div>
+            <div class="mb-2.5 text-[14px] font-bold text-white">{{ $t('discover.animeDetail.info') }}</div>
             <div class="grid grid-cols-1 gap-x-7 gap-y-3 text-[13px] sm:grid-cols-2">
               <div v-for="row in infoRows" :key="row.label" class="flex justify-between border-b border-white/8 pb-2 gap-4">
                 <span class="text-(--ink-text-faint)">{{ row.label }}</span>
@@ -229,13 +244,13 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
 
           <div>
             <div class="mb-3 text-[14px] font-bold text-white">
-              {{ calendarEntry ? 'No seu calendário' : 'Adicionar ao calendário' }}
+              {{ calendarEntry ? $t('discover.animeDetail.inCalendar') : $t('discover.animeDetail.addToCalendar') }}
             </div>
             <!-- Mesmo comportamento do painel lateral (AnimeDetailPanel.vue) via
                  useCalendarSlot: clique adiciona ou troca de dia, sem modal. -->
             <div class="grid max-w-125 grid-cols-4 gap-2">
               <button v-for="day in WEEKDAY_ORDER" :key="day" type="button" :disabled="savingDay"
-                v-tooltip="day === calendarEntry?.weekday ? `Já está em ${WEEKDAY_META[day].short}` : `Mover para ${WEEKDAY_META[day].short}`"
+                v-tooltip="day === calendarEntry?.weekday ? $t('discover.animeDetail.alreadyOnDay', { day: weekdayShort(day, activeLanguage()) }) : $t('discover.animeDetail.moveTo', { day: weekdayShort(day, activeLanguage()) })"
                 class="glass flex items-center justify-center gap-1 rounded-[9px] py-2.25 text-center text-xs disabled:cursor-wait disabled:opacity-60"
                 :class="[
                   day === calendarEntry?.weekday ? 'text-white' : 'text-(--ink-text-faint) hover:border-white/25 hover:text-(--ink-text)',
@@ -244,13 +259,13 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
                   ? 'border-color: rgba(139, 92, 246, 0.5); background: rgba(139, 92, 246, 0.18)'
                   : ''" @click="setWeekday(day)">
                 <Check v-if="day === calendarEntry?.weekday" :size="10" />
-                {{ WEEKDAY_META[day].short }}
+                {{ weekdayShort(day, activeLanguage()) }}
               </button>
             </div>
           </div>
 
           <div v-if="anime.relations.length">
-            <div class="mb-2.5 text-[13px] font-bold text-white">Relações com outros animes</div>
+            <div class="mb-2.5 text-[13px] font-bold text-white">{{ $t('discover.animeDetail.relations') }}</div>
             <div class="flex flex-col gap-2.5">
               <div v-for="group in anime.relations" :key="group.relation">
                 <div class="mb-1 text-[11px] text-(--ink-text-faint)">{{ group.relation }}</div>
@@ -272,17 +287,17 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
              busca, nunca uma busca paralela. -->
         <aside class="flex w-full flex-shrink-0 flex-col gap-3.5 lg:w-75">
           <div class="flex items-center justify-between">
-            <div class="text-[13px] font-bold text-white">Descobrir</div>
-            <RouterLink :to="{ name: 'discover' }" class="text-[11.5px]">ver tudo</RouterLink>
+            <div class="text-[13px] font-bold text-white">{{ $t('discover.animeDetail.discover') }}</div>
+            <RouterLink :to="{ name: 'discover' }" class="text-[11.5px]">{{ $t('discover.animeDetail.seeAll') }}</RouterLink>
           </div>
           <div class="glass flex h-9.5 items-center gap-2 rounded-[10px] px-3">
             <Search :size="13" class="text-(--ink-text-faint)" />
-            <input v-model="railQuery" type="text" placeholder="Buscar..."
+            <input v-model="railQuery" type="text" :placeholder="$t('discover.animeDetail.searchPlaceholder')"
               class="flex-1 bg-transparent text-xs text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)" />
           </div>
 
           <div class="flex flex-col gap-2.5">
-            <p v-if="store.results.length === 0" class="text-[11.5px] text-(--ink-text-faint)">Nenhum resultado ainda.
+            <p v-if="store.results.length === 0" class="text-[11.5px] text-(--ink-text-faint)">{{ $t('discover.animeDetail.noResultsYet') }}
             </p>
             <RouterLink v-for="result in store.results.slice(0, 8)" :key="result.malId"
               :to="{ name: 'anime-detail', params: { malId: result.malId } }"
@@ -295,7 +310,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
               <div class="min-w-0">
                 <div class="truncate text-xs font-bold text-white">{{ result.title }}</div>
                 <div class="mt-0.5 text-[10.5px] text-(--ink-text-faint)">
-                  {{ [result.type, result.episodes ? `${result.episodes} eps` : null].filter(Boolean).join(' · ') }}
+                  {{ [result.type, result.episodes ? `${result.episodes} ${$t('discover.animeDetail.episodeShort')}` : null].filter(Boolean).join(' · ') }}
                 </div>
                 <div v-if="result.score" class="mt-0.5 text-[10.5px]" style="color: #fbbf24">★ {{
                   result.score.toFixed(1) }}</div>

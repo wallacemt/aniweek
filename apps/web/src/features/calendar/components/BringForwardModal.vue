@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Season, type Weekday } from '@aniweek/shared'
 import { ArrowLeft, X } from 'lucide-vue-next'
 import { HttpError } from '../../../lib/http'
@@ -7,12 +8,13 @@ import { seasonMeta } from '../../../lib/season-meta'
 import { useToastStore } from '../../../stores/toast'
 import { calendarApi, type CalendarEntryResponse, type CalendarSummary } from '../api'
 import { useCalendarStore } from '../store'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../weekday-meta'
+import { WEEKDAY_ORDER, weekdayShort } from '../weekday-meta'
 
 const emit = defineEmits<{ close: [] }>()
 
 const calendar = useCalendarStore()
 const toast = useToastStore()
+const { t, locale } = useI18n()
 
 // Drill-down manual por QUALQUER temporada passada (diferente do bulk
 // import-previous — ver botão "Importar da temporada anterior" na topbar,
@@ -35,7 +37,7 @@ onMounted(async () => {
   try {
     calendars.value = await calendarApi.list()
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao carregar temporadas')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorSeasons'))
   } finally {
     loadingCalendars.value = false
   }
@@ -75,7 +77,7 @@ async function openSeason(cal: CalendarSummary) {
     const board = await calendarApi.getOne(cal.id)
     browseAnimes.value = Object.values(board.entries).flat()
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao carregar animes da temporada')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorSeasonAnime'))
   } finally {
     loadingAnimes.value = false
   }
@@ -90,9 +92,9 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
   try {
     await calendar.addEntry(weekday, entry.anime.malId)
     addedMalIds.value.add(entry.anime.malId)
-    toast.push(`${entry.anime.title} adicionado a ${WEEKDAY_META[weekday].short}`)
+    toast.push(t('calendar.broughtToDay', { title: entry.anime.title, day: weekday === 'BACKLOG' ? t('calendar.backlog') : weekdayShort(weekday, locale.value) }))
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao trazer anime')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorBring'))
   } finally {
     addingWeekdayFor.value = null
   }
@@ -107,7 +109,7 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
     >
       <div class="flex flex-shrink-0 items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
         <div class="flex items-center gap-3">
-          <button v-tooltip="'Voltar'"
+          <button v-tooltip="$t('calendar.back')"
             v-if="view !== 'years'"
             type="button"
             class="flex h-8 w-8 items-center justify-center rounded-lg border text-(--ink-text-muted) hover:text-(--ink-text)"
@@ -118,29 +120,29 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
           </button>
           <div>
             <div class="font-display text-[15px] font-bold text-(--ink-text)">
-              <template v-if="view === 'years'">Trazer de temporada anterior</template>
+              <template v-if="view === 'years'">{{ $t('calendar.bringTitle') }}</template>
               <template v-else-if="view === 'seasons'">{{ selectedYear }}</template>
-              <template v-else>{{ seasonMeta[selectedCalendar!.season].emoji }} {{ seasonMeta[selectedCalendar!.season].label }} {{ selectedCalendar!.year }}</template>
+              <template v-else>{{ seasonMeta[selectedCalendar!.season].emoji }} {{ $t(`calendar.season${selectedCalendar!.season}`) }} {{ selectedCalendar!.year }}</template>
             </div>
             <div class="mt-0.5 text-[11.5px] text-(--ink-text-faint)">
-              <template v-if="view === 'years'">Escolha o ano</template>
-              <template v-else-if="view === 'seasons'">Escolha a temporada</template>
-              <template v-else>Escolha um anime e o dia da semana pra trazer pro board atual</template>
+              <template v-if="view === 'years'">{{ $t('calendar.chooseYear') }}</template>
+              <template v-else-if="view === 'seasons'">{{ $t('calendar.chooseSeason') }}</template>
+              <template v-else>{{ $t('calendar.chooseAnimeDay') }}</template>
             </div>
           </div>
         </div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <button v-tooltip="$t('calendar.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4">
-        <p v-if="loadingCalendars" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">Carregando...</p>
+        <p v-if="loadingCalendars" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">{{ $t('calendar.loading') }}</p>
 
         <!-- Anos em cards -->
         <div v-else-if="view === 'years'" class="grid grid-cols-3 gap-3">
           <p v-if="years.length === 0" class="col-span-3 py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-            Nenhuma temporada ainda.
+            {{ $t('calendar.noSeasons') }}
           </p>
           <button
             v-for="y in years"
@@ -151,7 +153,7 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
             @click="openYear(y.year)"
           >
             <div class="font-mono text-[20px] font-bold text-(--ink-text)">{{ y.year }}</div>
-            <div class="text-[11px] text-(--ink-text-faint)">{{ y.count }} temporada(s)</div>
+            <div class="text-[11px] text-(--ink-text-faint)">{{ y.count === 1 ? $t('calendar.oneSeason') : $t('calendar.seasonCount', { n: y.count }) }}</div>
           </button>
         </div>
 
@@ -167,14 +169,14 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
           >
             <div class="flex items-center gap-3">
               <span class="text-[18px]">{{ seasonMeta[cal.season].emoji }}</span>
-              <div class="text-[13.5px] font-semibold text-(--ink-text)">{{ seasonMeta[cal.season].label }} {{ cal.year }}</div>
+              <div class="text-[13.5px] font-semibold text-(--ink-text)">{{ $t(`calendar.season${cal.season}`) }} {{ cal.year }}</div>
             </div>
             <span
               v-if="cal.id === calendar.board?.id"
               class="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
               style="background: rgba(94, 234, 212, 0.14); border: 1px solid rgba(94, 234, 212, 0.35); color: #5eead4"
             >
-              Atual
+              {{ $t('calendar.current') }}
             </span>
             <span v-else class="text-[13px] text-(--ink-text-faint)">›</span>
           </div>
@@ -182,9 +184,9 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
 
         <!-- Animes da temporada escolhida -->
         <div v-else>
-          <p v-if="loadingAnimes" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">Carregando...</p>
+          <p v-if="loadingAnimes" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">{{ $t('calendar.loading') }}</p>
           <p v-else-if="browseAnimes.length === 0" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-            Nenhum anime nessa temporada.
+            {{ $t('calendar.noAnimeSeason') }}
           </p>
           <div v-else class="grid grid-cols-4 gap-3.5">
             <div
@@ -200,7 +202,7 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
                 <div class="mb-2 line-clamp-2 min-h-8 text-[12px] font-bold text-(--ink-text)">{{ entry.anime.title }}</div>
 
                 <div v-if="addedMalIds.has(entry.anime.malId)" class="rounded-lg py-1.5 text-center text-[11px] font-semibold" style="background: rgba(94, 234, 212, 0.12); color: #5eead4">
-                  ✓ Trazido
+                  ✓ {{ $t('calendar.brought') }}
                 </div>
                 <div v-else-if="addingWeekdayFor === entry.id" class="grid grid-cols-4 gap-1">
                   <button
@@ -211,7 +213,7 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
                     style="background: rgba(255, 255, 255, 0.06)"
                     @click="bringAnime(entry, key)"
                   >
-                    {{ WEEKDAY_META[key].short }}
+                    {{ key === 'BACKLOG' ? $t('calendar.backlog') : weekdayShort(key, locale) }}
                   </button>
                 </div>
                 <button
@@ -221,7 +223,7 @@ async function bringAnime(entry: CalendarEntryResponse, weekday: Weekday) {
                   style="background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.35); color: #c4b5fd"
                   @click="addingWeekdayFor = entry.id"
                 >
-                  + Trazer
+                  + {{ $t('calendar.bring') }}
                 </button>
               </div>
             </div>

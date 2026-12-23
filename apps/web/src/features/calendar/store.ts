@@ -7,6 +7,7 @@ import type {
 import { HttpError } from "../../lib/http";
 import { useToastStore } from "../../stores/toast";
 import { useThemeStore } from "../../stores/theme";
+import { i18n } from "../../i18n";
 import {
   calendarApi,
   type CalendarBoard,
@@ -53,7 +54,7 @@ export const useCalendarStore = defineStore("calendar", {
         rememberCalendar(calendarId);
       } catch (err) {
         this.error =
-          err instanceof HttpError ? err.message : "Erro ao carregar temporada";
+          err instanceof HttpError ? err.message : i18n.global.t("calendar.loadSeasonError");
       } finally {
         this.loading = false;
       }
@@ -104,13 +105,13 @@ export const useCalendarStore = defineStore("calendar", {
             this.error =
               createErr instanceof HttpError
                 ? createErr.message
-                : "Erro ao criar calendário";
+                : i18n.global.t("calendar.createCalendarError");
           }
         } else {
           this.error =
             err instanceof HttpError
               ? err.message
-              : "Erro ao carregar o calendário";
+              : i18n.global.t("calendar.loadCalendarError");
         }
       } finally {
         this.loading = false;
@@ -139,7 +140,7 @@ export const useCalendarStore = defineStore("calendar", {
       } catch (err) {
         list.splice(index, 0, removed);
         useToastStore().push(
-          err instanceof HttpError ? err.message : "Erro ao remover entrada","error"
+          err instanceof HttpError ? err.message : i18n.global.t("calendar.removeEntryError"),"error"
         );
       }
     },
@@ -159,7 +160,7 @@ export const useCalendarStore = defineStore("calendar", {
         await calendarApi.moveEntry(entryId, { weekday, position });
       } catch (err) {
         useToastStore().push(
-          err instanceof HttpError ? err.message : "Erro ao mover entrada","error"
+          err instanceof HttpError ? err.message : i18n.global.t("calendar.moveEntryError"),"error"
         );
         await this.load();
       }
@@ -189,7 +190,7 @@ export const useCalendarStore = defineStore("calendar", {
         useToastStore().push(
           err instanceof HttpError
             ? err.message
-            : "Erro ao atualizar progresso","success"
+            : i18n.global.t("calendar.progressError"),"success"
         );
       }
     },
@@ -261,15 +262,15 @@ export const useCalendarStore = defineStore("calendar", {
         }
         useToastStore().push(
           created.length > 0
-            ? `${created.length} anime(s) trazido(s) da temporada anterior`
-            : "Nada para trazer da temporada anterior",
+            ? i18n.global.t(created.length === 1 ? "calendar.importedPreviousOne" : "calendar.importedPrevious", { n: created.length })
+            : i18n.global.t("calendar.nothingToImport"),
           "success",
         );
       } catch (err) {
         useToastStore().push(
           err instanceof HttpError
             ? err.message
-            : "Erro ao importar da temporada anterior","error"
+            : i18n.global.t("calendar.importPreviousError"),"error"
         );
       }
     },

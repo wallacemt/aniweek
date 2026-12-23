@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Pencil, Star, StarOff, Trash2 } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 
 // Mesmo padrão do EntryContextMenu (calendário) — right-click no card, menu
 // flutuante posicionado no clique, overlay full-screen só pra fechar fora.
 defineProps<{ x: number; y: number; featured: boolean }>()
 const emit = defineEmits<{ edit: []; remove: []; toggleFeatured: []; close: [] }>()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -17,17 +19,17 @@ const emit = defineEmits<{ edit: []; remove: []; toggleFeatured: []; close: [] }
         @click="emit('toggleFeatured')">
         <StarOff v-if="featured" :size="14" />
         <Star v-else :size="14" />
-        {{ featured ? 'Desfixar destaque' : 'Fixar em destaque' }}
+        {{ featured ? t('museum.featureUnpin') : t('museum.featurePin') }}
       </button>
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-(--ink-text) hover:bg-white/5"
         @click="emit('edit')">
-        <Pencil :size="14" /> Editar
+        <Pencil :size="14" /> {{ $t('museum.edit') }}
       </button>
       <button type="button"
         class="flex items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] text-red-400 hover:bg-red-500/10"
         @click="emit('remove')">
-        <Trash2 :size="14" /> Remover
+        <Trash2 :size="14" /> {{ $t('museum.remove') }}
       </button>
     </div>
   </div>

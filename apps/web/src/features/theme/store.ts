@@ -4,6 +4,7 @@ import { HttpError } from '../../lib/http'
 import { useToastStore } from '../../stores/toast'
 import { useThemeStore } from '../../stores/theme'
 import { themeApi, type ThemeDto } from './api'
+import { i18n } from '../../i18n'
 
 // Store da tela do editor (M7) — CRUD dos temas salvos. Deliberadamente
 // separada de stores/theme.ts: aquela é o "aplicador" global de CSS vars
@@ -43,7 +44,7 @@ export const useThemeEditorStore = defineStore('theme-editor', {
         const idx = this.themes.findIndex((t) => t.id === id)
         if (idx !== -1) this.themes[idx] = updated
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao renomear tema')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('theme.renameError'))
       }
     },
 
@@ -58,7 +59,7 @@ export const useThemeEditorStore = defineStore('theme-editor', {
         // refletir isso na UI sem precisar de reload.
         if (runtime.activeTheme?.id === id) await runtime.fetchActiveTheme()
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao remover tema')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('theme.removeError'))
       }
     },
 
@@ -69,9 +70,9 @@ export const useThemeEditorStore = defineStore('theme-editor', {
       try {
         await themeApi.setActive({ themeId })
         await runtime.fetchActiveTheme()
-        toast.push(themeId ? 'Tema aplicado' : 'Modo automático ativado', 'success')
+        toast.push(themeId ? i18n.global.t('theme.applied') : i18n.global.t('theme.automaticEnabled'), 'success')
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao aplicar tema')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('theme.applyError'))
       }
     },
 
@@ -84,7 +85,7 @@ export const useThemeEditorStore = defineStore('theme-editor', {
         if (idx !== -1) this.themes[idx]!.bgImageUrl = bgImageUrl
         if (runtime.activeTheme?.id === id) await runtime.fetchActiveTheme()
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao enviar imagem de fundo')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('theme.uploadError'))
       }
     },
   },

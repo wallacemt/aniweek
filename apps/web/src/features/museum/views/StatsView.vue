@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { formatNumber } from '../../../lib/format'
 import AppShell from '../../../components/AppShell.vue'
 import StatsSkeleton from '../components/StatsSkeleton.vue'
 import { useMuseumStore } from '../store'
@@ -14,10 +15,10 @@ const STATUS_COLORS: Record<string, string> = {
   DROPPED: '#6B7280',
 }
 const STATUS_LABELS: Record<string, string> = {
-  WATCHING: 'Assistindo',
-  PLANNED: 'Planejado',
-  PAUSED: 'Pausado',
-  DROPPED: 'Abandonado',
+  WATCHING: 'museum.statusWatching',
+  PLANNED: 'museum.statusPlanned',
+  PAUSED: 'museum.statusPaused',
+  DROPPED: 'museum.statusDropped',
 }
 
 const statusTotal = computed(
@@ -42,35 +43,35 @@ const maxMonthly = computed(() => Math.max(1, ...(museum.stats?.monthly.map((m) 
 </script>
 
 <template>
-  <AppShell title="Estatísticas" subtitle="Análise detalhada dos seus hábitos">
+  <AppShell :title="$t('museum.stats')" :subtitle="$t('museum.statsSubtitle')">
     <div class="p-6 sm:p-8">
       <StatsSkeleton v-if="museum.statsLoading" />
 
       <div v-else-if="museum.stats" class="flex flex-col gap-5">
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div class="rounded-[14px] glass border border-white/8 bg-white/3.5 px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Horas totais (estimado)</div>
-            <div class="font-display text-[26px] font-extrabold text-white">{{ museum.stats.totalHours }}h</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.totalHours') }}</div>
+            <div class="font-display text-[26px] font-extrabold text-white">{{ formatNumber(museum.stats.totalHours) }}h</div>
           </div>
           <div class="rounded-[14px] glass border border-white/8 bg-white/3.5 px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Episódios/semana (méd.)</div>
-            <div class="font-display text-[26px] font-extrabold text-white">{{ museum.stats.episodesPerWeek }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.episodesPerWeek') }}</div>
+            <div class="font-display text-[26px] font-extrabold text-white">{{ formatNumber(museum.stats.episodesPerWeek) }}</div>
           </div>
           <div class="rounded-[14px] border glass border-white/8 bg-white/3.5 px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Concluídos</div>
-            <div class="font-display text-[26px] font-extrabold text-white">{{ museum.stats.totalWatched }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.completed') }}</div>
+            <div class="font-display text-[26px] font-extrabold text-white">{{ formatNumber(museum.stats.totalWatched) }}</div>
           </div>
           <div class="rounded-[14px] border glass border-white/8 bg-white/3.5 px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Nota média dada</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.averageRating') }}</div>
             <div class="font-display text-[26px] font-extrabold" style="color: #fbbf24">
-              {{ museum.stats.avgRating ?? '—' }}
+              {{ museum.stats.avgRating == null ? '—' : formatNumber(museum.stats.avgRating, { maximumFractionDigits: 1 }) }}
             </div>
           </div>
         </div>
 
         <div class="flex flex-col gap-5  lg:flex-row">
           <div class="flex-[1.3] glass rounded-[18px] border border-white/8 bg-white/3.5 p-6">
-            <div class="font-display mb-5 text-[14.5px] font-bold text-white">Animes concluídos por mês</div>
+            <div class="font-display mb-5 text-[14.5px] font-bold text-white">{{ $t('museum.completedByMonth') }}</div>
             <div class="flex h-42.5 items-end gap-3.5">
               <div v-for="m in museum.stats.monthly" :key="m.label" class="flex h-full flex-1 flex-col items-center justify-end gap-2">
                 <div class="w-full max-w-6.5 rounded-t-[5px]"
@@ -81,28 +82,28 @@ const maxMonthly = computed(() => Math.max(1, ...(museum.stats?.monthly.map((m) 
           </div>
 
           <div class="flex w-full glass flex-col items-center gap-3.5 rounded-[18px] border border-white/8 bg-white/3.5 p-6 lg:w-70">
-            <div class="font-display self-start text-[14.5px] font-bold text-white">Distribuição por status</div>
+            <div class="font-display self-start text-[14.5px] font-bold text-white">{{ $t('museum.statusDistribution') }}</div>
             <div class="flex h-37.5 w-37.5 items-center justify-center rounded-full" :style="{ background: donutGradient }">
               <div class="flex h-27 w-27 flex-col items-center justify-center rounded-full" style="background: #0d0e17">
-                <div class="font-display text-[22px] font-extrabold text-white">{{ statusTotal }}</div>
-                <div class="text-[9.5px] text-(--ink-text-faint)">no board</div>
+                <div class="font-display text-[22px] font-extrabold text-white">{{ formatNumber(statusTotal) }}</div>
+                <div class="text-[9.5px] text-(--ink-text-faint)">{{ $t('museum.onBoard') }}</div>
               </div>
             </div>
             <div class="flex w-full flex-col gap-1.5">
               <div v-for="b in museum.stats.statusBreakdown" :key="b.status"
                 class="flex items-center gap-2 text-[11.5px] text-(--ink-text-muted)">
                 <span class="h-2 w-2 rounded-[2px]" :style="{ background: STATUS_COLORS[b.status] ?? '#6B7280' }" />
-                {{ STATUS_LABELS[b.status] ?? b.status }} · {{ b.count }}
+                {{ STATUS_LABELS[b.status] ? $t(STATUS_LABELS[b.status]) : b.status }} · {{ formatNumber(b.count) }}
               </div>
-              <p v-if="statusTotal === 0" class="text-[11.5px] text-(--ink-text-faint)">Nada no board agora.</p>
+              <p v-if="statusTotal === 0" class="text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.nothingOnBoard') }}</p>
             </div>
           </div>
         </div>
 
         <div class="rounded-[18px]  glass border border-white/8 bg-white/3.5 p-6">
-          <div class="font-display mb-4.5 text-[14.5px] font-bold text-white">Ranking de gêneros</div>
+          <div class="font-display mb-4.5 text-[14.5px] font-bold text-white">{{ $t('museum.genreRanking') }}</div>
           <div v-if="museum.stats.genreRanking.length === 0" class="text-[12.5px] text-(--ink-text-faint)">
-            Marque animes como assistidos pra ver seus gêneros favoritos.
+            {{ $t('museum.genreEmpty') }}
           </div>
           <div v-else class="flex flex-col gap-3">
             <div v-for="(g, i) in museum.stats.genreRanking" :key="g.name" class="flex items-center gap-3.5">

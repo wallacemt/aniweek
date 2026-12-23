@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Lock, UserMinus, UserPlus } from 'lucide-vue-next'
 import { Season } from '@aniweek/shared'
@@ -9,11 +10,13 @@ import { useAuthStore } from '../../../stores/auth'
 import { useToastStore } from '../../../stores/toast'
 import { socialApi, type PublicProfileDto } from '../api'
 import { seasonMeta } from '../../../lib/season-meta'
+import { formatNumber } from '../../../lib/format'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const toast = useToastStore()
+const { t, locale } = useI18n()
 
 const profile = ref<PublicProfileDto | null>(null)
 const loading = ref(true)
@@ -70,13 +73,13 @@ async function toggleFollow() {
       }
     }
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao seguir usuário')
+    toast.push(err instanceof HttpError ? err.message : t('social.followError'))
   } finally {
     followBusy.value = false
   }
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' }))
 const AVATAR_COLORS = [
   'linear-gradient(135deg,#8B5CF6,#4F8EF7)',
   'linear-gradient(135deg,#F59E0B,#F97316)',
@@ -92,14 +95,14 @@ function avatarColor(seed: string): string {
 </script>
 
 <template>
-  <AppShell title="Perfil" :subtitle="`@${username}`">
+  <AppShell :title="$t('social.profile')" :subtitle="`@${username}`">
     <div class="p-6 sm:p-8">
-      <p v-if="loading" class="py-16 text-center text-[13px] text-(--ink-text-faint)">Carregando...</p>
+      <p v-if="loading" class="py-16 text-center text-[13px] text-(--ink-text-faint)">{{ $t('social.loading') }}</p>
 
       <div v-else-if="notFound" class="flex flex-col items-center gap-3 py-16 text-center">
-        <p class="text-[13px] text-(--ink-text-faint)">Esse usuário não existe.</p>
+        <p class="text-[13px] text-(--ink-text-faint)">{{ $t('social.notFound') }}</p>
         <button type="button" class="text-[12.5px] font-semibold text-(--brand-secondary)" @click="router.push({ name: 'social' })">
-          Voltar
+          {{ $t('social.back') }}
         </button>
       </div>
 
@@ -114,17 +117,17 @@ function avatarColor(seed: string): string {
           <div class="min-w-0 flex-1">
             <div class="font-display text-[19px] font-extrabold text-white">{{ profile.username }}</div>
             <p v-if="profile.bio" class="mt-1 text-[13px] text-(--ink-text-muted)">{{ profile.bio }}</p>
-            <p class="mt-1 text-[11.5px] text-(--ink-text-faint)">Na comunidade desde {{ dateFormatter.format(new Date(profile.createdAt)) }}</p>
+            <p class="mt-1 text-[11.5px] text-(--ink-text-faint)">{{ $t('social.memberSince', { date: dateFormatter.format(new Date(profile.createdAt)) }) }}</p>
             <div class="mt-3 flex items-center gap-5 text-[13px]">
-              <span><b class="text-white">{{ profile.followers }}</b> <span class="text-(--ink-text-faint)">seguidores</span></span>
-              <span><b class="text-white">{{ profile.following }}</b> <span class="text-(--ink-text-faint)">seguindo</span></span>
-              <span v-if="profile.isFollowingMe" class="text-[11.5px] text-(--ink-text-faint)">· Segue você</span>
+              <span><b class="text-white">{{ formatNumber(profile.followers) }}</b> <span class="text-(--ink-text-faint)">{{ $t('social.followers') }}</span></span>
+              <span><b class="text-white">{{ formatNumber(profile.following) }}</b> <span class="text-(--ink-text-faint)">{{ $t('social.following') }}</span></span>
+              <span v-if="profile.isFollowingMe" class="text-[11.5px] text-(--ink-text-faint)">· {{ $t('social.followsYou') }}</span>
             </div>
           </div>
 
           <RouterLink v-if="isSelf" :to="{ name: 'profile' }"
             class="flex-shrink-0 rounded-[10px] border border-white/12 px-4 py-2.5 text-[12.5px] font-semibold text-(--ink-text-muted) hover:text-white">
-            Editar perfil
+            {{ $t('social.editProfile') }}
           </RouterLink>
           <button v-else type="button" :disabled="followBusy"
             class="flex flex-shrink-0 items-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[12.5px] font-bold disabled:opacity-60"
@@ -133,46 +136,46 @@ function avatarColor(seed: string): string {
               : { background: 'linear-gradient(135deg,#8B5CF6,#4F8EF7)', color: '#fff' }"
             @click="toggleFollow">
             <component :is="profile.isFollowedByMe ? UserMinus : UserPlus" :size="13" />
-            {{ profile.isFollowedByMe ? 'Deixar de seguir' : 'Seguir' }}
+            {{ profile.isFollowedByMe ? $t('social.unfollow') : $t('social.follow') }}
           </button>
         </div>
 
         <div v-if="profile.stats" class="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div class="glass rounded-[14px] px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Concluídos</div>
-            <div class="font-display text-[24px] font-extrabold text-white">{{ profile.stats.totalWatched }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('social.completed') }}</div>
+            <div class="font-display text-[24px] font-extrabold text-white">{{ formatNumber(profile.stats.totalWatched) }}</div>
           </div>
           <div class="glass rounded-[14px] px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Nota média</div>
-            <div class="font-display text-[24px] font-extrabold" style="color: #fbbf24">{{ profile.stats.avgRating ?? '—' }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('social.averageRating') }}</div>
+            <div class="font-display text-[24px] font-extrabold" style="color: #fbbf24">{{ profile.stats.avgRating == null ? '—' : formatNumber(profile.stats.avgRating, { maximumFractionDigits: 1 }) }}</div>
           </div>
           <div class="glass rounded-[14px] px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Horas assistidas</div>
-            <div class="font-display text-[24px] font-extrabold text-white">{{ profile.stats.totalHours }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('social.hoursWatched') }}</div>
+            <div class="font-display text-[24px] font-extrabold text-white">{{ formatNumber(profile.stats.totalHours) }}</div>
           </div>
           <div class="glass rounded-[14px] px-5 py-4.5">
-            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Eps/semana</div>
-            <div class="font-display text-[24px] font-extrabold text-white">{{ profile.stats.episodesPerWeek }}</div>
+            <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('social.episodesWeek') }}</div>
+            <div class="font-display text-[24px] font-extrabold text-white">{{ formatNumber(profile.stats.episodesPerWeek) }}</div>
           </div>
         </div>
         <div v-else class="glass flex items-center gap-3 rounded-[14px] px-5 py-4.5 text-[12.5px] text-(--ink-text-faint)">
           <Lock :size="14" />
-          {{ isSelf ? 'Suas estatísticas estão ocultas do público (ver Perfil > Estatísticas públicas).' : 'Este usuário optou por não exibir as estatísticas.' }}
+          {{ isSelf ? $t('social.statsPrivateSelf') : $t('social.statsPrivateOther') }}
         </div>
 
         <section v-if="profile.recentWatches" class="glass rounded-[18px] p-5 sm:p-6">
           <div class="mb-5">
-            <h2 class="font-display text-[16px] font-bold text-white">Assistidos recentemente</h2>
-            <p class="mt-1 text-[12px] text-(--ink-text-faint)">Seus últimos animes, organizados pela temporada em que assistiu.</p>
+            <h2 class="font-display text-[16px] font-bold text-white">{{ $t('social.recentlyWatched') }}</h2>
+            <p class="mt-1 text-[12px] text-(--ink-text-faint)">{{ $t('social.recentDescription') }}</p>
           </div>
           <p v-if="profile.recentWatches.length === 0" class="rounded-xl border border-white/8 bg-white/3 px-4 py-6 text-center text-[13px] text-(--ink-text-faint)">
-            Ainda não há animes assistidos para mostrar.
+            {{ $t('social.recentEmpty') }}
           </p>
           <div v-else class="flex flex-col gap-6">
             <section v-for="group in recentWatchGroups" :key="`${group.season}-${group.year}`">
               <h3 class="mb-3 flex items-center gap-2 text-[12px] font-semibold text-(--ink-text-muted)">
                 <span>{{ seasonMeta[group.season].emoji }}</span>
-                {{ seasonMeta[group.season].label }} {{ group.year }}
+                {{ $t(`calendar.season${group.season}`) }} {{ group.year }}
                 <span class="h-px flex-1 bg-white/8" />
               </h3>
               <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -192,7 +195,7 @@ function avatarColor(seed: string): string {
         </section>
         <div v-else class="glass flex items-center gap-3 rounded-[14px] px-5 py-4.5 text-[12.5px] text-(--ink-text-faint)">
           <Lock :size="14" />
-          {{ isSelf ? 'Seu histórico recente está oculto do público.' : 'Este usuário optou por não exibir o histórico recente.' }}
+          {{ isSelf ? $t('social.historyPrivateSelf') : $t('social.historyPrivateOther') }}
         </div>
       </div>
     </div>

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import ReleaseDate from '../../../components/ReleaseDate.vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ExternalLink, Pencil, Heart, MessageCircle, Minus, Plus, X } from 'lucide-vue-next'
 import type { CalendarEntryResponse } from '../api'
 import CommentsModal from '../../social/components/CommentsModal.vue'
 import { STATUS_META } from './entry-status-meta'
 
 const props = defineProps<{ entry: CalendarEntryResponse }>()
+const { t } = useI18n()
 const emit = defineEmits<{ edit: []; remove: []; progress: [currentEpisode: number]; contextmenu: [event: MouseEvent] }>()
 
 // Comentário/reação são de QUEM VISITA (SharedEntryCard) — aqui, no próprio
@@ -29,10 +31,10 @@ const pct = computed(() => {
 })
 const epLabel = computed(() =>
   ongoing.value
-    ? `Ep. ${props.entry.currentEpisode} · em exibição`
+    ? t('calendar.episodeAiring', { n: props.entry.currentEpisode })
     : `Ep. ${props.entry.currentEpisode}/${props.entry.totalEpisodes}`,
 )
-const meta = computed(() => STATUS_META[props.entry.status])
+const meta = computed(() => ({ ...STATUS_META[props.entry.status], label: t(`calendar.status${props.entry.status[0]}${props.entry.status.slice(1).toLowerCase()}`) }))
 
 const atMax = computed(
   () => !ongoing.value && props.entry.currentEpisode >= (props.entry.totalEpisodes as number),
@@ -60,12 +62,12 @@ function step(delta: number) {
         class="pointer-events-none absolute inset-0"
         style="background: linear-gradient(to bottom, rgba(5, 6, 9, 0.5) 0%, transparent 22%, transparent 78%, rgba(5, 6, 9, 0.8) 100%)"
       />
-      <button type="button" v-tooltip="'Editar anime'" class="absolute left-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-md bg-black/80 text-white" @click.stop="$emit('edit')">
+      <button type="button" v-tooltip="$t('calendar.editAnime')" class="absolute left-1.5 bottom-1.5 flex h-7 w-7 items-center justify-center rounded-md bg-black/80 text-white" @click.stop="$emit('edit')">
         <Pencil :size="14" aria-hidden="true" />
       </button>
       <button
         type="button"
-        v-tooltip="'Remover do calendário'"
+        v-tooltip="$t('calendar.remove')"
         class="absolute right-1.5 bottom-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-[5px] text-(--ink-text-muted) transition-opacity hover:!bg-red-500/80 hover:!text-white"
         style="background: rgba(5, 6, 9, 0.75)"
         @click="$emit('remove')"
@@ -81,7 +83,7 @@ function step(delta: number) {
       <div class="mb-1.25 flex items-center gap-1 text-[10px] text-(--ink-text-muted)">
         <button
           type="button"
-          v-tooltip="'Episódio anterior'"
+          v-tooltip="$t('calendar.previous')"
           class="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded text-(--ink-text-faint) hover:!bg-white/10 hover:!text-(--ink-text) disabled:cursor-not-allowed"
           :disabled="entry.currentEpisode <= 0"
           @click="step(-1)"
@@ -91,7 +93,7 @@ function step(delta: number) {
         <span class="truncate">{{ epLabel }}</span>
         <button
           type="button"
-          v-tooltip="'Próximo episódio'"
+          v-tooltip="$t('calendar.next')"
           class="flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded text-(--ink-text-faint) hover:!bg-white/10 hover:!text-(--ink-text) disabled:cursor-not-allowed"
           :disabled="atMax"
           @click="step(1)"
@@ -116,12 +118,12 @@ function step(delta: number) {
         :href="entry.anime.linkAccess"
         target="_blank"
         rel="noopener noreferrer"
-        title="Acessar anime"
+        :title="$t('calendar.openAnime')"
         class="mt-1.5 flex items-center justify-center gap-1 rounded-md py-1 text-[9.5px] font-bold text-(--ink-text-muted) hover:!bg-white/10 hover:!text-(--ink-text)"
         style="background: rgba(255, 255, 255, 0.05)"
         @click.stop
       >
-        <ExternalLink :size="9" /> Acessar anime
+        <ExternalLink :size="9" /> {{ $t('calendar.openAnime') }}
       </a>
 
       <!-- M10 — o que a rede social deixou nesse card. Só aparece se alguém
@@ -129,7 +131,7 @@ function step(delta: number) {
       <button
         v-if="hasSocial"
         type="button"
-        v-tooltip="'Ver comentários e reações'"
+        v-tooltip="$t('calendar.comments')"
         class="mt-1.5 flex w-full items-center justify-center gap-3 rounded-md py-1 text-[9.5px] font-bold text-(--ink-text-muted) hover:!bg-white/10 hover:!text-(--ink-text)"
         style="background: rgba(255, 255, 255, 0.05)"
         @click.stop="showComments = true"

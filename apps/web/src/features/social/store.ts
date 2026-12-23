@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { HttpError } from '../../lib/http'
 import { useToastStore } from '../../stores/toast'
+import { i18n } from '../../i18n'
 import {
   sharingApi,
   socialApi,
@@ -52,7 +53,7 @@ export const useSocialStore = defineStore('social', {
       try {
         this.share = await sharingApi.toggle()
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao atualizar o link')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('social.toggleShareError'))
       }
     },
 
@@ -61,10 +62,10 @@ export const useSocialStore = defineStore('social', {
       this.inviting = true
       try {
         this.share = await sharingApi.invite(username)
-        toast.push('Convite enviado', 'success')
+        toast.push(i18n.global.t('social.inviteSent'), 'success')
         return true
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao convidar usuário')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('social.inviteError'))
         return false
       } finally {
         this.inviting = false
@@ -79,7 +80,7 @@ export const useSocialStore = defineStore('social', {
           this.share = { ...this.share, grants: this.share.grants.filter((g) => g.id !== grantId) }
         }
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao revogar acesso')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('social.revokeError'))
       }
     },
 
@@ -108,7 +109,7 @@ export const useSocialStore = defineStore('social', {
         this.suggestions = this.suggestions.filter((s) => s.id !== user.id)
         if (this.stats) this.stats = { ...this.stats, following: this.stats.following + 1 }
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao seguir usuário')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('social.followError'))
       }
     },
 
@@ -137,7 +138,7 @@ export const useSocialStore = defineStore('social', {
         this.following = this.following.filter((u) => u.username !== username)
         if (this.stats) this.stats = { ...this.stats, following: Math.max(0, this.stats.following - 1) }
       } catch (err) {
-        toast.push(err instanceof HttpError ? err.message : 'Erro ao deixar de seguir')
+        toast.push(err instanceof HttpError ? err.message : i18n.global.t('social.unfollowError'))
       }
     },
 

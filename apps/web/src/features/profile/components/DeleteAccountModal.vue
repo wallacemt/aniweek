@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { LoaderCircle } from 'lucide-vue-next'
 import { HttpError } from '../../../lib/http'
@@ -11,6 +12,7 @@ const emit = defineEmits<{ close: [] }>()
 const store = useProfileStore()
 const router = useRouter()
 const toast = useToastStore()
+const { t } = useI18n()
 const deleting = ref(false)
 
 async function confirmDelete() {
@@ -19,7 +21,7 @@ async function confirmDelete() {
     await store.deleteAccount()
     await router.push({ name: 'login' })
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Não foi possível deletar a conta.')
+    toast.push(err instanceof HttpError ? err.message : t('profile.deleteError'))
     deleting.value = false
   }
 }
@@ -34,9 +36,9 @@ async function confirmDelete() {
         role="dialog"
         aria-modal="true"
       >
-        <div class="font-display mb-2 text-[16px] font-bold text-(--ink-error)">Deletar sua conta?</div>
+        <div class="font-display mb-2 text-[16px] font-bold text-(--ink-error)">{{ $t('profile.deleteTitle') }}</div>
         <p class="mb-5 text-[13px] leading-[1.6] text-(--ink-text-muted)">
-          Isso remove permanentemente seu calendário, progresso e estatísticas. Essa ação não pode ser desfeita.
+          {{ $t('profile.deleteDescription') }}
         </p>
         <div class="flex justify-end gap-3">
           <button
@@ -45,7 +47,7 @@ async function confirmDelete() {
             class="h-10.5 rounded-[10px] border border-white/10 px-5 text-[13.5px] text-(--ink-text-muted) disabled:opacity-60"
             @click="emit('close')"
           >
-            Cancelar
+            {{ $t('profile.cancel') }}
           </button>
           <button
             type="button"
@@ -54,7 +56,7 @@ async function confirmDelete() {
             @click="confirmDelete"
           >
             <LoaderCircle v-if="deleting" :size="14" class="animate-spin" />
-            Deletar permanentemente
+            {{ $t('profile.deleteConfirm') }}
           </button>
         </div>
       </div>

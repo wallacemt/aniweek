@@ -5,6 +5,7 @@ const origin = 'https://aniweek.wallacedev.com.br'
 const routePaths: Record<string, Record<Locale, string>> = {
   home: { 'pt-BR':'/', en:'/en/', es:'/es/' },
   privacy: { 'pt-BR':'/privacidade', en:'/en/privacy', es:'/es/privacidad' },
+  help: { 'pt-BR':'/ajuda', en:'/en/help', es:'/es/ayuda' },
   login: { 'pt-BR':'/login', en:'/en/login', es:'/es/login' },
   register: { 'pt-BR':'/register', en:'/en/register', es:'/es/registro' },
 }

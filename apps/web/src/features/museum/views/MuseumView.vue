@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ReleaseDate from '../../../components/ReleaseDate.vue'
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Search } from 'lucide-vue-next'
 import AppShell from '../../../components/AppShell.vue'
 import { seasonMeta } from '../../../lib/season-meta'
@@ -10,8 +11,10 @@ import MuseumContextMenu from '../components/MuseumContextMenu.vue'
 import MuseumSkeleton from '../components/MuseumSkeleton.vue'
 import { useMuseumStore } from '../store'
 import type { WatchedAnimeDto } from '../api'
+import { formatNumber } from '../../../lib/format'
 
 const museum = useMuseumStore()
+const { locale, t: translate } = useI18n()
 onMounted(() => museum.fetchTrophies())
 
 const addOpen = ref(false)
@@ -28,16 +31,16 @@ function tierOf(rating: number | null): 'S' | 'A' | 'B' {
   return 'B'
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' })
+const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'short', year: 'numeric' }))
 
 // featured é resolvido no backend (pin manual em User.featuredWatchedAnimeId,
 // ou o mais recente em modo auto — ver MuseumService.resolveFeaturedId).
 const featured = computed(() => museum.trophies.find((t) => t.featured) ?? null)
 
 function watchedWhenLabel(t: WatchedAnimeDto): string {
-  if (t.watchedSeason && t.watchedYear) return `${seasonMeta[t.watchedSeason].label} ${t.watchedYear}`
+  if (t.watchedSeason && t.watchedYear) return `${seasonMeta[t.watchedSeason].emoji} ${translate(`calendar.season${t.watchedSeason}`)} ${t.watchedYear}`
   if (t.watchedYear) return String(t.watchedYear)
-  return dateFormatter.format(new Date(t.completedAt))
+  return dateFormatter.value.format(new Date(t.completedAt))
 }
 
 // M8.1: right-click no card — fixar/desfixar destaque, editar, remover.
@@ -89,21 +92,21 @@ const periodLabel = computed(() => {
 const sTierCount = computed(() => museum.trophies.filter((t) => tierOf(t.rating) === 'S').length)
 
 const TIER_FILTERS = [
-  { id: 'all', label: 'Todas' },
-  { id: 'S', label: 'S-tier' },
-  { id: 'A', label: 'A-tier' },
-  { id: 'B', label: 'B-tier' },
+  { id: 'all', key: 'museum.tiers', choice: 0 },
+  { id: 'S', key: 'museum.tiers', choice: 1 },
+  { id: 'A', key: 'museum.tiers', choice: 2 },
+  { id: 'B', key: 'museum.tiers', choice: 3 },
 ] as const
 </script>
 
 <template>
-  <AppShell title="Museu" subtitle="Sua vitrine de animes concluídos">
+  <AppShell :title="$t('museum.title')" :subtitle="$t('museum.subtitle')">
     <div class="flex items-center justify-end px-6 pt-5 sm:px-8">
       <button type="button"
         class="flex glass  items-center gap-2 rounded-[10px] px-4.5 py-2.5 text-[12.5px] font-bold text-white"
         style="background: var(--brand-primary); box-shadow: 0 10px 24px rgba(124, 92, 246, 0.3)"
         @click="addOpen = true">
-        + Adicionar à coleção
+        {{ $t('museum.add') }}
       </button>
     </div>
 
@@ -111,7 +114,7 @@ const TIER_FILTERS = [
 
     <div v-else class="p-6 sm:p-8">
       <p v-if="museum.trophies.length === 0" class="py-16 text-center text-[13px] text-(--ink-text-faint)">
-        Nenhum anime no museu ainda — marque um anime como assistido no calendário ou adicione direto aqui.
+        {{ $t('museum.empty') }}
       </p>
 
       <template v-else>
@@ -123,12 +126,12 @@ const TIER_FILTERS = [
                 class="h-full w-full object-cover" />
             </div>
             <div class="min-w-0 flex-1">
-              <div class="mb-2.5 font-mono text-[11px] tracking-wide" style="color: #c4b5fd">✨ OBRA EM DESTAQUE</div>
+              <div class="mb-2.5 font-mono text-[11px] tracking-wide" style="color: #c4b5fd">✨ {{ $t('museum.featuredWork') }}</div>
               <div class="font-display mb-2.5 text-[24px] font-extrabold text-white">{{ featured.anime.title }}</div>
               <ReleaseDate :date="featured.anime.releaseDate" />
               <div class="mb-4 flex flex-wrap items-center gap-4 text-[12.5px] text-(--ink-text-muted)">
-                <span v-if="featured.anime.episodes">📺 Série · {{ featured.anime.episodes }} eps</span>
-                <span>📅 Assistido em {{ watchedWhenLabel(featured) }}</span>
+                <span v-if="featured.anime.episodes">📺 {{ $t('museum.series') }} · {{ featured.anime.episodes }} {{ $t('museum.episodesShort') }}</span>
+                <span>📅 {{ $t('museum.watchedOn', { date: watchedWhenLabel(featured) }) }}</span>
                 <span v-if="featured.rating" style="color: #fbbf24">★ {{ featured.rating }}/10</span>
               </div>
               <div v-if="featured.comment"
@@ -144,7 +147,7 @@ const TIER_FILTERS = [
             <div class="flex h-10.5 flex-1 items-center gap-2.5 rounded-[11px] border px-4 glass"
               style="border-color: rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.035)">
               <Search :size="13" class="text-(--ink-text-faint)" />
-              <input v-model="search" type="text"  placeholder="Buscar na coleção..."
+              <input v-model="search" type="text" :placeholder="$t('museum.search')"
                 class="flex-1 bg-transparent text-[13px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)" />
             </div>
             <button v-for="f in TIER_FILTERS" :key="f.id" type="button"
@@ -152,27 +155,27 @@ const TIER_FILTERS = [
                 ? { background: 'linear-gradient(135deg,#8B5CF6,#4F8EF7)', color: '#fff', borderColor: 'transparent' }
                 : { color: '#9CA3B0', background: 'rgba(255,255,255,0.035)', borderColor: 'rgba(255,255,255,0.09)' }"
               @click="filterTier = f.id">
-              {{ f.label }}
+              {{ $t(f.key, f.choice) }}
             </button>
           </div>
 
           <!-- Tiles -->
           <div class="mb-6.5 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div class="rounded-[14px] border border-white/8 bg-white/3.5 px-5 py-4.5 glass">
-              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Concluídos</div>
-              <div class="font-display text-[26px] font-extrabold text-white">{{ museum.trophies.length }}</div>
+              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.completed') }}</div>
+              <div class="font-display text-[26px] font-extrabold text-white">{{ formatNumber(museum.trophies.length) }}</div>
             </div>
             <div class="rounded-[14px] border border-white/8 bg-white/3.5 px-5 py-4.5 glass">
-              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Nota média dada</div>
-              <div class="font-display text-[26px] font-extrabold" style="color: #fbbf24">{{ avgRating ?? '—' }}</div>
+              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.averageRating') }}</div>
+              <div class="font-display text-[26px] font-extrabold" style="color: #fbbf24">{{ avgRating == null ? '—' : formatNumber(avgRating, { maximumFractionDigits: 1 }) }}</div>
             </div>
             <div class="rounded-[14px] border border-white/8 bg-white/3.5 px-5 py-4.5 glass">
-              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Período</div>
+              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.period') }}</div>
               <div class="font-display text-[20px] font-extrabold text-white">{{ periodLabel }}</div>
             </div>
             <div class="rounded-[14px] border border-white/8 bg-white/3.5 px-5 py-4.5 glass">
-              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">Troféus S-tier</div>
-              <div class="font-display text-[26px] font-extrabold" style="color: #a78bfa">{{ sTierCount }}</div>
+              <div class="mb-2 text-[11.5px] text-(--ink-text-faint)">{{ $t('museum.topTrophies') }}</div>
+              <div class="font-display text-[26px] font-extrabold" style="color: #a78bfa">{{ formatNumber(sTierCount) }}</div>
             </div>
           </div>
 
@@ -193,7 +196,7 @@ const TIER_FILTERS = [
                     :style="{ background: TIER_COLORS[tierOf(t.rating)], color: '#050609' }">
                     {{ tierOf(t.rating) }}
                   </div>
-                  <span v-if="t.featured" title="Em destaque"
+                  <span v-if="t.featured" :title="$t('museum.featured')"
                     class="flex h-6 w-6 items-center justify-center rounded-md text-[12px]"
                     style="background: rgba(5, 6, 9, 0.6); color: #fbbf24">★</span>
                 </div>
@@ -208,8 +211,8 @@ const TIER_FILTERS = [
                 <span class="text-[10px] text-(--ink-text-faint)">✓ {{ watchedWhenLabel(t) }}</span>
                 <div class="flex items-center gap-1.5">
                   <span v-if="t.anime.episodes" class="text-[10px] text-(--ink-text-faint)">{{ t.anime.episodes }}
-                    eps</span>
-                  <button type="button" v-tooltip="'Remover do museu'"
+                    {{ $t('museum.episodesShort') }}</span>
+                  <button type="button" v-tooltip="$t('museum.removeFromMuseum')"
                     class="text-[10px] text-(--ink-text-faint) hover:text-red-400"
                     @click="museum.remove(t.id)">✕</button>
                 </div>
@@ -217,7 +220,7 @@ const TIER_FILTERS = [
             </div>
             <div v-if="filteredTrophies.length === 0"
               class="col-span-full py-10 text-center text-[12.5px] text-(--ink-text-faint)">
-              Nenhuma obra encontrada na coleção.
+              {{ $t('museum.noResults') }}
             </div>
           </div>
       </template>
