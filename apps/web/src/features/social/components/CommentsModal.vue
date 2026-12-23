@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Send, Trash2, X } from 'lucide-vue-next'
 import { HttpError } from '../../../lib/http'
@@ -19,6 +20,7 @@ const emit = defineEmits<{ close: []; 'count-change': [delta: number] }>()
 
 const auth = useAuthStore()
 const toast = useToastStore()
+const { t, locale } = useI18n()
 
 const comments = ref<CommentDto[]>([])
 const loading = ref(true)
@@ -29,7 +31,7 @@ onMounted(async () => {
   try {
     comments.value = await socialApi.entryComments(props.entryId)
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao carregar comentários')
+    toast.push(err instanceof HttpError ? err.message : t('social.loadCommentsError'))
   } finally {
     loading.value = false
   }
@@ -45,7 +47,7 @@ async function submit() {
     emit('count-change', 1)
     body.value = ''
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao comentar')
+    toast.push(err instanceof HttpError ? err.message : t('social.commentError'))
   } finally {
     posting.value = false
   }
@@ -57,17 +59,17 @@ async function remove(comment: CommentDto) {
     comments.value = comments.value.filter((c) => c.id !== comment.id)
     emit('count-change', -1)
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao remover comentário')
+    toast.push(err instanceof HttpError ? err.message : t('social.removeCommentError'))
   }
 }
 
-const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+const rtf = computed(() => new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }))
 function timeAgo(iso: string): string {
   const diffMin = Math.round((new Date(iso).getTime() - Date.now()) / 60_000)
-  if (Math.abs(diffMin) < 60) return rtf.format(diffMin, 'minute')
+  if (Math.abs(diffMin) < 60) return rtf.value.format(diffMin, 'minute')
   const diffHour = Math.round(diffMin / 60)
-  if (Math.abs(diffHour) < 24) return rtf.format(diffHour, 'hour')
-  return rtf.format(Math.round(diffHour / 24), 'day')
+  if (Math.abs(diffHour) < 24) return rtf.value.format(diffHour, 'hour')
+  return rtf.value.format(Math.round(diffHour / 24), 'day')
 }
 
 const AVATAR_COLORS = [
@@ -105,18 +107,18 @@ function avatarColor(seed: string): string {
         </div>
         <div class="flex items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
           <div class="min-w-0">
-            <div class="font-display text-[15.5px] font-bold text-(--ink-text)">Comentários</div>
+            <div class="font-display text-[15.5px] font-bold text-(--ink-text)">{{ $t('social.comments') }}</div>
             <div class="truncate text-[12px] text-(--ink-text-faint)">{{ animeTitle }}</div>
           </div>
-          <button v-tooltip="'Fechar'" type="button" class="flex h-8 w-8 flex-shrink-0 items-center justify-center text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+          <button v-tooltip="$t('social.close')" type="button" class="flex h-8 w-8 flex-shrink-0 items-center justify-center text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
             <X :size="19" />
           </button>
         </div>
 
         <div class="flex-1 overflow-y-auto p-3">
-        <p v-if="loading" class="py-10 text-center text-[12.5px] text-(--ink-text-faint)">Carregando...</p>
+        <p v-if="loading" class="py-10 text-center text-[12.5px] text-(--ink-text-faint)">{{ $t('social.loading') }}</p>
         <p v-else-if="comments.length === 0" class="py-10 text-center text-[12.5px] text-(--ink-text-faint)">
-          Ainda sem comentários. Seja o primeiro!
+          {{ $t('social.firstComment') }}
         </p>
 
         <div v-for="comment in comments" :key="comment.id" class="group flex items-start gap-3 rounded-[12px] px-3 py-2.5 hover:bg-white/5">
@@ -130,13 +132,13 @@ function avatarColor(seed: string): string {
             <div class="flex items-baseline gap-2">
               <RouterLink :to="{ name: 'user-profile', params: { username: comment.author.username } }"
                 class="text-[12.5px] font-semibold text-(--ink-text) hover:underline" @click="emit('close')">
-                {{ comment.author.username }}
+              {{ comment.author.username }}
               </RouterLink>
               <span class="text-[10.5px] text-(--ink-text-faint)">{{ timeAgo(comment.createdAt) }}</span>
             </div>
             <p class="text-[13px] leading-relaxed break-words text-(--ink-text-muted)">{{ comment.body }}</p>
           </div>
-          <button v-if="comment.author.id === auth.user?.id" type="button" v-tooltip="'Remover comentário'"
+          <button v-if="comment.author.id === auth.user?.id" type="button" v-tooltip="$t('social.removeComment')"
             class="flex-shrink-0 text-(--ink-text-faint) hover:!text-red-400"
             @click="remove(comment)">
             <Trash2 :size="13" />
@@ -148,9 +150,9 @@ function avatarColor(seed: string): string {
           <!-- h-11 (44px, alvo de toque mínimo recomendado) no mobile; h-10
                some no sm+ porque mouse não precisa da mesma folga do dedo. -->
           <form v-if="canPost" class="flex items-center gap-2" @submit.prevent="submit">
-            <input v-model="body" type="text" maxlength="500" placeholder="Escreva um comentário..."
+            <input v-model="body" type="text" maxlength="500" :placeholder="$t('social.writeComment')"
               class="h-11 flex-1 rounded-[10px] border border-white/10 bg-white/4 px-3.5 text-[14px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint) sm:h-10 sm:text-[13px]" />
-            <button v-tooltip="'Enviar comentário'" type="submit" :disabled="!body.trim() || posting"
+            <button v-tooltip="$t('social.sendComment')" type="submit" :disabled="!body.trim() || posting"
               class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-white disabled:opacity-40 sm:h-10 sm:w-10"
               style="background: linear-gradient(135deg,#8B5CF6,#4F8EF7)">
               <Send :size="16" />
@@ -159,7 +161,7 @@ function avatarColor(seed: string): string {
           <RouterLink v-else :to="{ name: 'login' }"
             class="block rounded-[10px] py-3 text-center text-[13px] font-semibold text-(--ink-text-muted) hover:text-white sm:py-2.5 sm:text-[12.5px]"
             style="border: 1px solid rgba(255,255,255,0.1)">
-            Entre para comentar
+            {{ $t('social.signInToComment') }}
           </RouterLink>
         </div>
       </div>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Check, Maximize2, Minimize2, SquareArrowOutUpRight, X } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import type { AnimeDto } from '@aniweek/shared'
 import { useCalendarSlot } from '../../../composables/useCalendarSlot'
-import { WEEKDAY_META, WEEKDAY_ORDER } from '../../calendar/weekday-meta'
+import { WEEKDAY_ORDER, weekdayShort } from '../../calendar/weekday-meta'
 
+const { t, locale } = useI18n()
 const props = defineProps<{ anime: AnimeDto }>()
 defineEmits<{ close: [] }>()
 
@@ -36,12 +38,12 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
         <div class="absolute top-4 right-4 flex gap-2">
           <button type="button" class="flex h-8 w-8 items-center justify-center rounded-[9px] border"
             style="background: rgba(5, 6, 9, 0.6); border-color: rgba(255, 255, 255, 0.1)"
-            v-tooltip="expanded ? 'Recolher' : 'Expandir'" @click="expanded = !expanded">
+            v-tooltip="expanded ? t('discover.animeDetail.panelCollapse') : t('discover.animeDetail.panelExpand')" @click="expanded = !expanded">
             <Minimize2 v-if="expanded" :size="15" />
             <Maximize2 v-else :size="15" />
           </button>
           <button type="button" class="flex h-8 w-8 items-center justify-center rounded-[9px] border"
-            style="background: rgba(5, 6, 9, 0.6); border-color: rgba(255, 255, 255, 0.1)" v-tooltip="'Fechar'"
+            style="background: rgba(5, 6, 9, 0.6); border-color: rgba(255, 255, 255, 0.1)" v-tooltip="t('discover.animeDetail.panelClose')"
             @click="$emit('close')">
             <X :size="15" />
           </button>
@@ -57,17 +59,17 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
       <div class="flex flex-col gap-5 p-6" :class="expanded ? 'mx-auto w-full max-w-2xl' : ''">
         <div class="flex gap-2.5">
           <div class="glass flex-1 rounded-xl p-3 text-center">
-            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">Nota</div>
+            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">{{ t('discover.animeDetail.panelScore') }}</div>
             <div class="font-display text-[17px] font-extrabold" style="color: #fbbf24">
               ★ {{ anime.score?.toFixed(1) ?? '—' }}
             </div>
           </div>
           <div class="glass flex-1 rounded-xl p-3 text-center">
-            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">Episódios</div>
+            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">{{ t('discover.animeDetail.episodes') }}</div>
             <div class="font-display text-[17px] font-extrabold text-white">{{ anime.episodes ?? '—' }}</div>
           </div>
           <div class="glass flex-1 rounded-xl p-3 text-center">
-            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">Status</div>
+            <div class="mb-1 text-[10.5px] text-(--ink-text-faint)">{{ t('discover.animeDetail.panelStatus') }}</div>
             <div class="font-display text-[13px] font-bold" style="color: #5eead4">{{ anime.status ?? '—' }}</div>
           </div>
         </div>
@@ -75,7 +77,7 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
         <RouterLink :to="{ name: 'anime-detail', params: { malId: anime.malId } }"
           class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm font-bold text-white"
           style="border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.12)">
-          Ver detalhes completos
+          {{ t('discover.animeDetail.panelViewFull') }}
           <SquareArrowOutUpRight :size="14" />
         </RouterLink>
 
@@ -87,27 +89,27 @@ const { entry: calendarEntry, pending: savingDay, setWeekday } = useCalendarSlot
         </div>
 
         <div v-if="anime.synopsis">
-          <div class="mb-2 text-[13px] font-bold text-white">Sinopse</div>
+          <div class="mb-2 text-[13px] font-bold text-white">{{ t('discover.animeDetail.panelSynopsis') }}</div>
           <p class="text-[12.5px] leading-relaxed text-(--ink-text-muted)">{{ anime.synopsis }}</p>
         </div>
 
         <div>
           <div class="mb-2.5 text-[13px] font-bold text-white">
-            {{ calendarEntry ? 'No seu calendário' : 'Adicionar ao calendário' }}
+            {{ calendarEntry ? t('discover.animeDetail.inCalendar') : t('discover.animeDetail.addToCalendar') }}
           </div>
           <!-- Clique no dia adiciona (sem entry ainda) ou troca (já tem entry
                noutro dia) — sem endpoint novo, ver useCalendarSlot. O dia atual
                fica com o accent + check pra ficar óbvio qual está selecionado. -->
           <div class="grid grid-cols-4 gap-2">
             <button v-for="day in WEEKDAY_ORDER" :key="day" type="button" :disabled="savingDay"
-              v-tooltip="day === calendarEntry?.weekday ? `Já está em ${WEEKDAY_META[day].short}` : `Mover para ${WEEKDAY_META[day].short}`"
+              v-tooltip="day === calendarEntry?.weekday ? t('discover.animeDetail.alreadyOnDay', { day: weekdayShort(day, locale) }) : t('discover.animeDetail.moveTo', { day: weekdayShort(day, locale) })"
               class="glass flex items-center justify-center gap-1 rounded-[9px] py-2.25 text-center text-xs disabled:cursor-wait disabled:opacity-60"
               :class="day === calendarEntry?.weekday ? 'text-white' : 'text-(--ink-text-faint) hover:border-white/25 hover:text-(--ink-text)'"
               :style="day === calendarEntry?.weekday
                 ? 'border-color: rgba(139, 92, 246, 0.5); background: rgba(139, 92, 246, 0.18)'
                 : ''" @click="setWeekday(day)">
               <Check v-if="day === calendarEntry?.weekday" :size="10" />
-              {{ WEEKDAY_META[day].short }}
+              {{ weekdayShort(day, locale) }}
             </button>
           </div>
         </div>

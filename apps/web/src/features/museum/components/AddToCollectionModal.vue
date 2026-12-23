@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { AnimeDto, Season } from '@aniweek/shared'
 import { Search, X } from 'lucide-vue-next'
 import { useDebounce } from '../../../composables/useDebounce'
@@ -9,6 +10,20 @@ import SeasonYearFields from './SeasonYearFields.vue'
 import { useMuseumStore } from '../store'
 
 const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
+const animeTypeKeys: Record<string, 'museum.typeTv' | 'museum.typeMovie' | 'museum.typeOva' | 'museum.typeOna' | 'museum.typeSpecial' | 'museum.typeMusic'> = {
+  TV: 'museum.typeTv',
+  Movie: 'museum.typeMovie',
+  OVA: 'museum.typeOva',
+  ONA: 'museum.typeOna',
+  Special: 'museum.typeSpecial',
+  Music: 'museum.typeMusic',
+}
+function displayAnimeType(type: string | null): string {
+  if (!type) return ''
+  const key = animeTypeKeys[type]
+  return key ? t(key) : type
+}
 const museum = useMuseumStore()
 
 // Mesmo padrão do AddEntryModal (calendário): busca via Jikan, nunca um
@@ -56,8 +71,8 @@ async function save() {
     <div class="flex min-h-[70vh] w-full max-w-125 flex-col overflow-auto rounded-2xl border"
       style="background: #0a0b12; border-color: rgba(255, 255, 255, 0.1)">
       <div class="flex items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
-        <div class="font-display text-[15px] font-bold text-(--ink-text)">Adicionar à coleção</div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <div class="font-display text-[15px] font-bold text-(--ink-text)">{{ $t('museum.addTitle') }}</div>
+        <button v-tooltip="t('social.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
@@ -68,17 +83,17 @@ async function save() {
           <div class="flex h-10.5 items-center gap-2.5 rounded-xl border px-3.5"
             style="border-color: rgba(139, 92, 246, 0.35); background: rgba(255, 255, 255, 0.04)">
             <Search :size="15" class="text-(--ink-text-muted)" />
-            <input v-model="query" type="text" autofocus placeholder="Buscar anime pelo título..."
+            <input v-model="query" type="text" autofocus :placeholder="$t('museum.searchTitle')"
               class="flex-1 bg-transparent text-[13.5px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)" />
           </div>
         </div>
         <div class="flex-1 overflow-y-auto px-4 pb-4">
-          <p v-if="loading" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">Buscando...</p>
+          <p v-if="loading" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">{{ $t('social.loading') }}</p>
           <p v-else-if="!query.trim()" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-            Digite pra buscar um anime já concluído.
+            {{ $t('museum.typeToSearch') }}
           </p>
           <p v-else-if="results.length === 0" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-            Nenhum resultado para "{{ query }}".
+            {{ $t('museum.searchNoResults', { query }) }}
           </p>
           <button v-for="anime in results" :key="anime.malId" type="button"
             class="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-white/5" @click="selected = anime">
@@ -88,7 +103,7 @@ async function save() {
             <div class="min-w-0 flex-1">
               <div class="line-clamp-1 text-[13px] font-semibold text-(--ink-text)">{{ anime.title }}</div>
               <div class="text-[11px] text-(--ink-text-faint)">
-                {{ [anime.type, anime.episodes ? `${anime.episodes} eps` : null].filter(Boolean).join(' · ') }}
+                {{ [displayAnimeType(anime.type), anime.episodes ? `${anime.episodes} ${$t('museum.episodesShort')}` : null].filter(Boolean).join(' · ') }}
               </div>
             </div>
           </button>
@@ -106,18 +121,18 @@ async function save() {
             <div class="min-w-0">
               <div class="line-clamp-2 text-[13.5px] font-semibold text-(--ink-text)">{{ selected.title }}</div>
               <button type="button" class="text-[11.5px] text-(--brand-secondary) hover:underline"
-                @click="selected = null">Trocar anime</button>
+                @click="selected = null">{{ $t('museum.swap') }}</button>
             </div>
           </div>
 
           <div>
-            <label class="mb-2 block text-[12px] text-(--ink-text-muted)">Sua nota</label>
+            <label class="mb-2 block text-[12px] text-(--ink-text-muted)">{{ $t('museum.yourRating') }}</label>
             <RatingStars v-model="rating" />
           </div>
 
           <div>
-            <label class="mb-1.5 block text-[12px] text-(--ink-text-muted)">Nota pessoal (opcional)</label>
-            <textarea v-model="comment" placeholder="O que essa obra significou pra você?"
+            <label class="mb-1.5 block text-[12px] text-(--ink-text-muted)">{{ $t('museum.personalNote') }}</label>
+            <textarea v-model="comment" :placeholder="$t('museum.commentPlaceholder')"
               class="h-20 w-full resize-none rounded-[10px] border px-3.5 py-2.5 text-[13px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)"
               style="border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04)" />
           </div>
@@ -127,11 +142,11 @@ async function save() {
 
         <div class="flex justify-end gap-3 border-t p-4" style="border-color: rgba(255, 255, 255, 0.06)">
           <button type="button" class="h-10.5 rounded-[10px] border px-4.5 text-[13px] text-(--ink-text-muted)"
-            style="border-color: rgba(255, 255, 255, 0.1)" @click="emit('close')">Cancelar</button>
+            style="border-color: rgba(255, 255, 255, 0.1)" @click="emit('close')">{{ $t('museum.cancel') }}</button>
           <button type="button" :disabled="museum.saving"
             class="h-10.5 rounded-[10px] px-5 text-[13px] font-bold text-white disabled:opacity-50"
             style="background: linear-gradient(135deg, #8b5cf6, #4f8ef7)" @click="save">
-            Adicionar ao museu
+            {{ $t('museum.addMuseum') }}
           </button>
         </div>
       </template>

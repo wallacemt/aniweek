@@ -35,7 +35,7 @@ import { updateSeo } from '../composables/useSeo'
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: "/ajuda", name: "help", component: HelpView, meta: { requiresAuth: true } },
+    { path: "/ajuda", alias: ["/en/help", "/es/ayuda"], name: "help", component: HelpView, meta: { requiresAuth: true } },
     // Sem requiresAuth: RootView decide entre Landing (guest) e Calendar
     // (autenticado) em runtime — ver features/landing/views/RootView.vue e a
     // auditoria SEO (a home não pode mais redirecionar direto pro /login).

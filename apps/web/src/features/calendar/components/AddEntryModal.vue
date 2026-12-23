@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { AnimeDto, Weekday } from '@aniweek/shared'
 import { Search, X } from 'lucide-vue-next'
 import { useDebounce } from '../../../composables/useDebounce'
@@ -13,6 +14,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const calendar = useCalendarStore()
 const toast = useToastStore()
+const { t } = useI18n()
 
 const query = ref('')
 const debouncedQuery = useDebounce(query, 400)
@@ -32,7 +34,7 @@ watch(debouncedQuery, async (value) => {
     const { data } = await discoverApi.search(value, 1, 'all')
     results.value = data
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao buscar animes')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorSearch'))
   } finally {
     loading.value = false
   }
@@ -44,7 +46,7 @@ async function addAnime(anime: AnimeDto) {
     await calendar.addEntry(props.weekday, anime.malId)
     emit('close')
   } catch (err) {
-    toast.push(err instanceof HttpError ? err.message : 'Erro ao adicionar anime')
+    toast.push(err instanceof HttpError ? err.message : t('calendar.errorAdd'))
   } finally {
     addingMalId.value = null
   }
@@ -59,9 +61,9 @@ async function addAnime(anime: AnimeDto) {
     >
       <div class="flex items-center justify-between border-b p-4" style="border-color: rgba(255, 255, 255, 0.06)">
         <div class="font-display text-[15px] font-bold text-(--ink-text)">
-          Adicionar a {{ weekdayLabel }}
+          {{ $t('calendar.addTitle', { day: weekdayLabel }) }}
         </div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <button v-tooltip="$t('calendar.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
@@ -76,19 +78,19 @@ async function addAnime(anime: AnimeDto) {
             v-model="query"
             type="text"
             autofocus
-            placeholder="Buscar anime pelo título..."
+             :placeholder="$t('calendar.searchPlaceholder')"
             class="flex-1 bg-transparent text-[13.5px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)"
           />
         </div>
       </div>
 
       <div class="flex-1 overflow-y-auto px-4 pb-4">
-        <p v-if="loading" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">Buscando...</p>
+        <p v-if="loading" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">{{ $t('calendar.searching') }}</p>
         <p v-else-if="!query.trim()" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-          Digite pra buscar um anime.
+          {{ $t('calendar.typeToSearch') }}
         </p>
         <p v-else-if="results.length === 0" class="py-8 text-center text-[12.5px] text-(--ink-text-faint)">
-          Nenhum resultado para "{{ query }}".
+          {{ $t('calendar.noResults', { query }) }}
         </p>
         <button
           v-for="anime in results"
@@ -104,10 +106,10 @@ async function addAnime(anime: AnimeDto) {
           <div class="min-w-0 flex-1">
             <div class="line-clamp-1 text-[13px] font-semibold text-(--ink-text)">{{ anime.title }}</div>
             <div class="text-[11px] text-(--ink-text-faint)">
-              {{ [anime.type, anime.episodes ? `${anime.episodes} eps` : null].filter(Boolean).join(' · ') }}
+              {{ [anime.type, anime.episodes ? $t('calendar.episodesShort', { n: anime.episodes }) : null].filter(Boolean).join(' · ') }}
             </div>
           </div>
-          <span v-if="addingMalId === anime.malId" class="text-[11px] text-(--ink-text-faint)">Adicionando...</span>
+          <span v-if="addingMalId === anime.malId" class="text-[11px] text-(--ink-text-faint)">{{ $t('calendar.adding') }}</span>
         </button>
       </div>
     </div>

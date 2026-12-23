@@ -27,3 +27,26 @@ export const WEEKDAY_ORDER: Weekday[] = [
   Weekday.SAT,
   Weekday.BACKLOG,
 ];
+
+const weekdayNumber: Partial<Record<Weekday, number>> = {
+  [Weekday.MON]: 1,
+  [Weekday.TUE]: 2,
+  [Weekday.WED]: 3,
+  [Weekday.THU]: 4,
+  [Weekday.FRI]: 5,
+  [Weekday.SAT]: 6,
+  [Weekday.SUN]: 7,
+}
+
+export function weekdayShort(key: Weekday, locale: string): string {
+  const day = weekdayNumber[key]
+  if (!day) return WEEKDAY_META[key].short
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, 0, day)),
+  )
+}
+
+export function weekdayDateIndex(key: Weekday): number {
+  const day = weekdayNumber[key]
+  return day === 7 ? 6 : (day ?? 1) - 1
+}

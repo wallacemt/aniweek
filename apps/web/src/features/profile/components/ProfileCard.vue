@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Camera, LoaderCircle } from 'lucide-vue-next'
 import type { Profile } from '../api'
 import { useProfileStore } from '../store'
@@ -7,6 +8,7 @@ import { useProfileStore } from '../store'
 const props = defineProps<{ profile: Profile }>()
 
 const store = useProfileStore()
+const { t, locale } = useI18n()
 const fileInput = ref<HTMLInputElement>()
 const previewUrl = ref<string | null>(null)
 const uploading = ref(false)
@@ -14,9 +16,7 @@ const uploading = ref(false)
 const displayAvatar = computed(() => previewUrl.value ?? props.profile.avatarUrl)
 const initial = computed(() => props.profile.username[0]?.toUpperCase() ?? '?')
 
-const memberSince = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' }).format(
-  new Date(props.profile.createdAt),
-)
+const memberSince = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'short', year: 'numeric' }).format(new Date(props.profile.createdAt)))
 
 async function onFileChange(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
@@ -54,7 +54,7 @@ async function onFileChange(e: Event) {
       </div>
       <button
         type="button"
-        v-tooltip="'Trocar avatar'"
+        v-tooltip="$t('profile.changeAvatar')"
         :disabled="uploading"
         class="absolute -right-0.5 -bottom-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 disabled:opacity-60"
         style="background: #1a1c26; border-color: var(--ink-bg)"
@@ -74,7 +74,7 @@ async function onFileChange(e: Event) {
       class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px]"
       style="background: rgba(94, 234, 212, 0.1); border: 1px solid rgba(94, 234, 212, 0.25); color: #5eead4"
     >
-      Membro desde {{ memberSince }}
+      {{ t('profile.memberSince', { date: memberSince }) }}
     </div>
   </div>
 </template>

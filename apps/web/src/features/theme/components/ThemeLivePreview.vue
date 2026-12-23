@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 // Espelha 1:1 os cálculos de `theme` do mockup (AnimeWeek Temas.dc.html) —
 // só troca `this.state.accent/accent2` por props reativas.
 const props = defineProps<{ accent: string; accent2: string; bgImageUrl?: string | null }>()
+const { t } = useI18n()
 
 function rgba(hex: string, alpha: number): string {
   const h = hex.replace('#', '')
@@ -29,7 +31,7 @@ const badgeBorder = computed(() => rgba(props.accent, 0.32))
 
 <template>
   <div class="flex flex-1 flex-col gap-4 overflow-hidden">
-    <div class="text-[13px] text-(--ink-text-faint)">Preview ao vivo</div>
+    <div class="text-[13px] text-(--ink-text-faint)">{{ t('theme.preview') }}</div>
     <div
       class="flex flex-1 flex-col gap-5.5 overflow-hidden rounded-[20px] border p-7"
       :style="{
@@ -40,12 +42,12 @@ const badgeBorder = computed(() => rgba(props.accent, 0.32))
       }"
     >
       <div class="flex items-center justify-between">
-        <div class="font-display text-base font-extrabold text-white">Segunda-feira</div>
+        <div class="font-display text-base font-extrabold text-white">{{ t('theme.monday') }}</div>
         <div
           class="flex h-9 items-center rounded-[9px] px-4 text-[12.5px] font-bold text-white"
           :style="{ background: accentGrad }"
         >
-          + Adicionar anime
+          {{ t('theme.addAnime') }}
         </div>
       </div>
 
@@ -60,7 +62,7 @@ const badgeBorder = computed(() => rgba(props.accent, 0.32))
               <div class="h-full w-[70%]" :style="{ background: accentGrad }" />
             </div>
             <div class="inline-flex rounded-full px-2 py-0.75 text-[9.5px] font-semibold" :style="{ background: badgeBg, border: `1px solid ${badgeBorder}`, color: accent2 }">
-              Assistindo
+              {{ t('theme.watching') }}
             </div>
           </div>
         </div>
@@ -75,14 +77,14 @@ const badgeBorder = computed(() => rgba(props.accent, 0.32))
               <div class="h-full w-[40%]" :style="{ background: accentGrad }" />
             </div>
             <div class="inline-flex rounded-full border px-2 py-0.75 text-[9.5px] font-semibold" style="background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.3); color: #a78bfa">
-              Planejado
+              {{ t('theme.planned') }}
             </div>
           </div>
         </div>
       </div>
 
       <div class="flex flex-col gap-3 rounded-2xl border p-5" style="background: rgba(255,255,255,0.035); border-color: rgba(255,255,255,0.08)">
-        <div class="text-[13px] font-semibold text-(--ink-text)">Progresso geral</div>
+        <div class="text-[13px] font-semibold text-(--ink-text)">{{ t('theme.overallProgress') }}</div>
         <div class="flex items-center gap-4">
           <div class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full" :style="{ background: donutGrad }">
             <div class="flex h-11.5 w-11.5 items-center justify-center rounded-full bg-[#0a0b12] text-xs font-extrabold text-white">68%</div>
@@ -99,9 +101,9 @@ const badgeBorder = computed(() => rgba(props.accent, 0.32))
       </div>
 
       <div class="flex gap-2.5">
-        <div class="rounded-[9px] px-4 py-2.25 text-[12.5px] font-bold text-white" :style="{ background: accentGrad }">Botão primário</div>
-        <div class="rounded-[9px] border px-4 py-2.25 text-[12.5px] font-semibold" :style="{ borderColor: accent, color: accent }">Botão secundário</div>
-        <a href="#" class="pt-2.25 text-[12.5px]" :style="{ color: accent }" @click.prevent>Link de exemplo</a>
+        <div class="rounded-[9px] px-4 py-2.25 text-[12.5px] font-bold text-white" :style="{ background: accentGrad }">{{ t('theme.primaryButton') }}</div>
+        <div class="rounded-[9px] border px-4 py-2.25 text-[12.5px] font-semibold" :style="{ borderColor: accent, color: accent }">{{ t('theme.secondaryButton') }}</div>
+        <a href="#" class="pt-2.25 text-[12.5px]" :style="{ color: accent }" @click.prevent>{{ t('theme.exampleLink') }}</a>
       </div>
     </div>
   </div>

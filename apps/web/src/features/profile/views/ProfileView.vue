@@ -14,7 +14,7 @@ onMounted(() => store.fetch())
 </script>
 
 <template>
-  <AppShell title="Meu perfil" subtitle="Gerencie suas informações e conta">
+  <AppShell :title="$t('profile.title')" :subtitle="$t('profile.subtitle')">
     <div v-if="store.profile" class="flex flex-col gap-6 p-8 lg:flex-row">
       <div class="flex w-full flex-col gap-5 lg:w-95 lg:flex-shrink-0">
         <ProfileCard :profile="store.profile" />

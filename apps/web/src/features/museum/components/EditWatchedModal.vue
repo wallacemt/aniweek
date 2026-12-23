@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { Season, UpdateWatchedAnimeInput } from '@aniweek/shared'
 import { X } from 'lucide-vue-next'
 import RatingStars from '../../../components/RatingStars.vue'
@@ -9,6 +10,7 @@ import type { WatchedAnimeDto } from '../api'
 
 const props = defineProps<{ entry: WatchedAnimeDto }>()
 const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
 
 const museum = useMuseumStore()
 
@@ -52,27 +54,27 @@ async function save() {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6" @click.self="emit('close')">
     <div class="w-full max-w-105 rounded-2xl border p-6" style="background: #0a0b12; border-color: rgba(255, 255, 255, 0.1)">
       <div class="mb-1 flex items-start justify-between">
-        <div class="font-display text-[16px] font-bold text-(--ink-text)">Editar registro</div>
-        <button v-tooltip="'Fechar'" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
+        <div class="font-display text-[16px] font-bold text-(--ink-text)">{{ $t('museum.edit') }}</div>
+        <button v-tooltip="t('social.close')" type="button" class="text-(--ink-text-muted) hover:text-(--ink-text)" @click="emit('close')">
           <X :size="18" />
         </button>
       </div>
       <p class="mb-5 text-[12.5px] text-(--ink-text-faint)">{{ entry.anime.title }}</p>
 
       <div class="mb-1.5 flex items-center justify-between">
-        <label class="block text-[12px] text-(--ink-text-muted)">Sua nota</label>
+        <label class="block text-[12px] text-(--ink-text-muted)">{{ $t('museum.yourRating') }}</label>
         <button type="button" class="text-[11px] text-(--brand-secondary) hover:underline" @click="rating = 0">
-          Sem nota
+          {{ $t('museum.noRating') }}
         </button>
       </div>
       <RatingStars v-model="rating" />
 
-      <label class="mt-4 mb-1.5 block text-[12px] text-(--ink-text-muted)">Nota pessoal (opcional)</label>
-      <textarea v-model="comment" placeholder="O que essa obra significou pra você?"
+      <label class="mt-4 mb-1.5 block text-[12px] text-(--ink-text-muted)">{{ $t('museum.personalNote') }}</label>
+      <textarea v-model="comment" :placeholder="$t('museum.commentPlaceholder')"
         class="h-20 w-full resize-none rounded-[10px] border px-3.5 py-2.5 text-[13px] text-(--ink-text) outline-none placeholder:text-(--ink-text-faint)"
         style="border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04)" />
 
-      <label class="mt-4 mb-1.5 block text-[12px] text-(--ink-text-muted)">Data em que assistiu</label>
+      <label class="mt-4 mb-1.5 block text-[12px] text-(--ink-text-muted)">{{ $t('museum.seasonWatched') }}</label>
       <input v-model="completedAtText" type="date"
         class="mb-4 h-10.5 w-full rounded-[10px] border px-3.5 text-[13px] text-(--ink-text) outline-none"
         style="border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04)" />
@@ -81,11 +83,11 @@ async function save() {
 
       <div class="mt-5 flex justify-end gap-3">
         <button type="button" class="h-10.5 rounded-[10px] border px-4.5 text-[13px] text-(--ink-text-muted)"
-          style="border-color: rgba(255, 255, 255, 0.1)" @click="emit('close')">Cancelar</button>
+          style="border-color: rgba(255, 255, 255, 0.1)" @click="emit('close')">{{ $t('museum.cancel') }}</button>
         <button type="button" :disabled="saving"
           class="h-10.5 rounded-[10px] px-5 text-[13px] font-bold text-white disabled:opacity-50"
           style="background: linear-gradient(135deg, #8b5cf6, #4f8ef7)" @click="save">
-          Salvar
+          {{ $t('museum.save') }}
         </button>
       </div>
     </div>
